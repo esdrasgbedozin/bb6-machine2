@@ -1,0 +1,3 @@
+[submodule "busycoq"]
+	path = busycoq
+	url = https://github.com/ccz181078/busycoq.git
