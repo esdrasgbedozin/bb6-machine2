@@ -11,7 +11,7 @@ digits (blocks `0 1^(3b)`), a tail `0 1^(c+3j)` with three offsets c = 6, 7, 2. 
 and the wall grows by 3 cells. When the list starts with an empty block the head dives and eats the wall down to a
 bottom, where a frozen list is redeployed. On the blank tape the bottom is a fixed computation of 41 380 steps. When a
 counter hits an old frozen list, the list wakes up in one passage and restarts on a fresh wall. The exact simulator
-reproduces the trajectory up to about 1.8e61 steps (passages 2 to 6).
+reproduces the trajectory up to about 5.8e61 steps (first return of passage 6).
 
 ## What is proved (no `Admitted`, no axiom)
 
