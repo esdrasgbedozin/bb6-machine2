@@ -41,8 +41,11 @@ counters, every context up to a given length, 4,000 steps):
 
 Observed laws used above: on the real trajectory a dying level leaves only three dead tails (`1^3 0 1^6`,
 `1^12 0 1^2`, `1^6 0 1^7`), always at the bottom of a cascade of debris `... 1^6 0^126 1^6 0^30 1^6 0^6 [tail]`; these
-are exactly the vestiges `1^(3a) 0 1^c'` of a dead list `[1, 0]` described in F8 (`docs/CARTE.md`), so part of the law
-may already follow from the proved statements (not yet checked). Each lengthening of the test has revealed new halting
+are exactly the vestiges `1^(3a) 0 1^c'` of F8 (`docs/CARTE.md`). Part of this law is proved: when a frozen list with
+tail offset cF and j = 0 wakes up and its list dies as `[1, 0]` with tail T0, the bottom leaves exactly the vestige of
+cF (`rocq/BudgetPetit.v` `reveil_p_10_6`, `rocq/VestigeF8.v` `reveil_p_10_7`, `reveil_p_10_2`, `reveil_p_10_vestige`).
+Not proved: that every dead tail of the context arises this way (the general end-of-level lemma `FondReel.reste_queue`
+allows any `0 1^(3j') 0 1^c'`). Each lengthening of the test has revealed new halting
 configurations (at 40 cells: short frozen lists in front of several counters), so a context law that is both safe and
 provable is still missing. See `docs/SQUELETTE.md` (what remains, with risk and cost) and `docs/CARTE.md` (map of the
 proof).

@@ -1,7 +1,13 @@
-# Skeleton of the final theorem (F17): the exact list of what remains (11 December 2026)
+# Skeleton of the final theorem (F17): the exact list of what remains (status on 12 December 2026)
 
-Rocq file: `Assemblage.v`. It compiles with the whole chain: 432 "Closed under the
-global context" out of 432, no `Admitted`, no axiom.
+Rocq file: `Assemblage.v`. It compiles with the whole chain: **484 "Closed under the global context" out of 484**,
+no `Admitted`, no axiom (status on 12 December 2026; the dated notes below record how the list evolved since
+11 December).
+
+**Status on 12 December 2026.** The final theorem is proved from 4 hypotheses (passage, collision, dive, junction).
+The passage is proved except one corner case (`Passage.v`). The main blocker is the invariant itself: the right
+context `Ctx` admits short configurations that halt (exhaustive test, `invariant/enum/`), so it must be narrowed
+before the remaining hypotheses can be proved; see the section "What blocks" of the root `README.md`.
 
 **What is proved in this file**: the final theorem `machine2_ne_s_arrete_pas : ~ halts tm c0` (machine 2
 never halts from the blank tape), by busycoq's `progress_nonhalt`, **from 4 hypotheses** (11 December, evening: `Budget` removed; `Ctx` and
