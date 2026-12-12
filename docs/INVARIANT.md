@@ -1,390 +1,389 @@
-# Invariant global de la machine 2 (version 0, 10 décembre 2026)
+# Global invariant of machine 2 (version 0, 10 December 2026)
 
-Machine `1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC`. Rédaction : Claude Opus 5.5 (aucune séance Fable), à la demande
-d'Esdras : écrire la grammaire de **toutes** les formes de ruban au retour au mur, puis la tester d'un bloc sur la vraie
-machine, au lieu de découvrir les exceptions une à une.
+Machine `1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC`. Goal: write the grammar of **all** the tape shapes at the
+return to the wall, then test it in one block on the real machine, instead of discovering the exceptions one by one.
 
-Outil exact : `bb6/invariant/inv.py` (analyseur, testé par `test_inv.py`), bancs : `bb6/invariant/releve_reel.py`
-(vraies trajectoires, passages 2 à 6), `bb6/invariant/banc_fermeture.py` (configurations générées). Résultats : section 5.
+Exact tool: `invariant/inv.py` (parser, tested by `test_inv.py` (bench file, not included)), benches: `bb6/invariant/releve_reel.py` (bench file, not included)
+(real trajectories, passages 2 to 6), `bb6/invariant/banc_fermeture.py` (bench file, not included) (generated configurations). Results: section 5.
 
-## 1. Le but : une seule récurrence
+## 1. The goal: a single induction
 
-Le théorème final `~ halts tm c0` s'obtiendra par `progress_nonhalt` (busycoq) avec un prédicat `Inv` sur les
-configurations complètes tel que :
+The final theorem `~ halts tm c0` will be obtained by `progress_nonhalt` (busycoq) with a predicate `Inv` on the
+complete configurations such that:
 
-1. le ruban vide mène (calcul fixe, premier domino F16) à une configuration de `Inv` ;
-2. de toute configuration de `Inv`, la machine atteint, en au moins un pas et sans s'arrêter, une configuration de
+1. the blank tape leads (fixed computation, first domino F16) to a configuration of `Inv`;
+2. from every configuration of `Inv`, the machine reaches, in at least one step and without halting, a configuration of
    `Inv`.
 
-Les configurations intermédiaires (pendant un passage, une plongée, une collision, Phi) n'ont pas besoin d'être dans
-`Inv` : chaque flèche de la carte va d'un retour au mur à un autre. `Inv` ne contient donc que des **retours au mur**.
+The intermediate configurations (during a passage, a dive, a collision, Phi) do not need to be in
+`Inv`: each arrow of the map goes from one return to the wall to another. `Inv` therefore contains only **returns to the wall**.
 
-## 2. Forme d'un retour au mur
+## 2. Shape of a return to the wall
 
-État A, tête sur un 0 ; le ruban se lit `GAUCHE · [0] · DROITE` :
+State A, head on a 0; the tape reads `GAUCHE · [0] · DROITE` (GAUCHE = left, DROITE = right):
 
-- **DROITE** = `1^(3k+1)` (marque k >= 1) · `blocks(L)` · queue · `0^n` · `R`, avec deux lectures admises :
-  - **compteur** : queue `0 1^(c + 3j)`, c dans {6, 7, 2}, liste L dans `PS0` (`PM.v` ; `PS0 L` = `PS L` ou
-    `L = 0 :: L'` avec `PS L'`) : c'est `DefsK.retour_k W k c L j n R` ;
-  - **compteur de remontée à queue vide** (au fond, carte F5) : marque 1, L quelconque (liste gelée redéployée),
-    pas de queue : `B {{A}}> 0 1111 blocks(L) 0^n R` ;
-  - dans les deux cas **n >= 4** zéros (ou le ruban vide ensuite). Un retour avec moins de 4 zéros avant un obstacle
-    est un début de collision (F1z) : il n'est pas dans `Inv`, la collision est une flèche (F7, F8, F10, F22).
-- **GAUCHE** (lue du bord gauche, ruban vide au-delà, jusqu'à la tête) est un mot du langage
+- **DROITE** = `1^(3k+1)` (mark k >= 1) · `blocks(L)` · tail · `0^n` · `R`, with two admitted readings:
+  - **counter**: tail `0 1^(c + 3j)`, c in {6, 7, 2}, list L in `PS0` (`PM.v`; `PS0 L` = `PS L` or
+    `L = 0 :: L'` with `PS L'`): this is `DefsK.retour_k W k c L j n R`;
+  - **ascent counter with an empty tail** (at the bottom, map F5): mark 1, arbitrary L (frozen list redeployed),
+    no tail: `B {{A}}> 0 1111 blocks(L) 0^n R`;
+  - in both cases **n >= 4** zeros (or the blank tape afterwards). A return with fewer than 4 zeros before an obstacle
+    is the start of a collision (F1z): it is not in `Inv`, the collision is an arrow (F7, F8, F10, F22).
+- **GAUCHE** (read from the left edge, blank tape beyond, up to the head) is a word of the language
 
   `GAUCHE ::= PIECE* (REVEIL PIECE*)*`
 
-  - `PIECE` : une pièce de la grammaire `FermetureK.MurK`, posée sur ce qui précède :
-    `111` (P111), `1 (110)^m 11` (`mur_k m`), `1 (110)^m 1110` (`mur_pont m`) ;
-  - `REVEIL` : une couche de réveil (`ReveilGeneral.mur_reveil`), posée sur un mur : `00`, une liste gelée
-    `rstack L'` (chiffres `1 (110)^v`, v >= 0, chiffre nul compris), puis `1 (110)^j` et le suffixe de
-    `debris_reveil` du cas (c, g) :
+  - `PIECE`: a piece of the grammar `FermetureK.MurK`, placed on what precedes:
+    `111` (P111), `1 (110)^m 11` (`mur_k m`), `1 (110)^m 1110` (`mur_pont m`);
+  - `REVEIL`: a wake-up layer (`ReveilGeneral.mur_reveil`), placed on a wall: `00`, a frozen list
+    `rstack L'` (digits `1 (110)^v`, v >= 0, zero digit included), then `1 (110)^j` and the suffix of
+    `debris_reveil` of the case (c, g):
 
-    | (c, g) | suffixe (lu de gauche à droite) |
+    | (c, g) | suffix (read from left to right) |
     |---|---|
     | (6, 0) | `11` |
     | (6, 1) | `1110 11` |
     | (6, 2) | `1110 1110 110 11` |
     | (6, 3) | `1110 1110 1110 11` |
-    | (7, 1) | `0 1110 11` (le `0 0` intérieur) |
+    | (7, 1) | `0 1110 11` (the inner `0 0`) |
     | (7, 3) | `1110 1110 0 1110 11` |
-    | (2, 2) | `1^6 0 11` (le reliquat de FondReel3) |
+    | (2, 2) | `1^6 0 11` (the remnant of FondReel3) |
     | (2, 3) | `1^7 0 11` |
 
-  La couche de réveil commence par `111 00` : le `111` est la pièce posée par le passage de collision
-  (`W <* [1;1;1] <* [0;0]`). Le mur de Phi (`1^165` sur le ruban vide) est une suite de pièces `111`.
-- **R** (contexte droit) : non contraint dans cette version. Il est fait de ce qui reste au-dessus des fonds :
-  anciens compteurs figés (marque fondue `1^7` suivie de blocs : forme F22), débris de pièces mangées
-  (`000`, `0 1^(3m) 0 0`, `0 1^(3m) 0 111`, `PlongeeK.debris`), reliquats `1^6`, vestiges `1^6 0^6 1^.. 0 1^..`.
+  The wake-up layer starts with `111 00`: the `111` is the piece placed by the collision passage
+  (`W <* [1;1;1] <* [0;0]`). The wall of Phi (`1^165` on the blank tape) is a sequence of `111` pieces.
+- **R** (right context): unconstrained in this version. It is made of what remains above the bottoms:
+  old frozen counters (merged mark `1^7` followed by blocks: shape F22), debris of eaten pieces
+  (`000`, `0 1^(3m) 0 0`, `0 1^(3m) 0 111`, `PlongeeK.debris`), remnants `1^6`, vestiges `1^6 0^6 1^.. 0 1^..`.
 
-Ce que la version 0 **ne contient pas encore** (à décider avec les bancs) : les contraintes de budget (longueur des
-murs au-dessus d'une couche, nombre de zéros au fond : `Budget.v`), la forme exacte de R, le lien entre R et la
-gauche (un reste à droite correspond à une couche à gauche).
+What version 0 **does not contain yet** (to be decided with the benches): the budget constraints (length of the
+walls above a layer, number of zeros at the bottom: `Budget.v`), the exact shape of R, the link between R and the
+left (a remainder on the right corresponds to a layer on the left).
 
-## 3. Les flèches attendues, et leurs lemmes
+## 3. The expected arrows, and their lemmas
 
-| Depuis une configuration de `Inv` | Arrivée | Lemmes (carte) |
+| From a configuration of `Inv` | Arrival | Lemmas (map) |
 |---|---|---|
-| compteur, n >= 4 | passage : même forme, mur + une pièce | `FermetureK.fermeture_k`, `fermeture_pm_complete` (F18, F19, F21) |
-| fin de niveau (bloc vide en tête, `[1, 0]`) | plongée à travers les pièces | `PlongeeK.plongee_murk` (F2, F3) |
-| plongée jusqu'à une couche de réveil | fond : compteur de remontée (queue vide) sur le mur sous la couche | `ReveilGeneral.fond_reveil_6`, `fond_reveil_7_*`, `FondReel3`, `Fond.fond_niveau` (F4, F6) |
-| compteur de remontée à queue vide | jonction : compteur dans PM, ou plongée | `Jonction*`, `Budget.fond_jonction_reveil_6_pm` (F5) |
-| plongée jusqu'au ruban vide | Phi : compteur sur `1^165` | `Phi.phi`, `Budget.phi_219` (F12) |
-| compteur, n < 4 avant un reste | collision : réveil, absorption, naissance de c = 2 | `ReveilGeneral.reveil_general` (F22), `Collision6` (F7), F8, F10 (banc) |
+| counter, n >= 4 | passage: same shape, wall + one piece | `FermetureK.fermeture_k`, `fermeture_pm_complete` (F18, F19, F21) |
+| level ending (empty block at the head, `[1, 0]`) | dive through the pieces | `PlongeeK.plongee_murk` (F2, F3) |
+| dive down to a wake-up layer | bottom: ascent counter (empty tail) on the wall under the layer | `ReveilGeneral.fond_reveil_6`, `fond_reveil_7_*`, `FondReel3`, `Fond.fond_niveau` (F4, F6) |
+| ascent counter with an empty tail | junction: counter in PM, or dive | `Jonction*`, `Budget.fond_jonction_reveil_6_pm` (F5) |
+| dive down to the blank tape | Phi: counter on `1^165` | `Phi.phi`, `Budget.phi_219` (F12) |
+| counter, n < 4 before a remainder | collision: wake-up, absorption, birth of c = 2 | `ReveilGeneral.reveil_general` (F22), `Collision6` (F7), F8, F10 (bench) |
 
-## 4. Questions que les bancs doivent trancher
+## 4. Questions the benches must settle
 
-1. Les vraies trajectoires (passages 2 à 6) restent-elles dans `Inv` à chaque retour vu ?
-2. Depuis des milliers de configurations tirées dans `Inv`, la machine revient-elle toujours dans `Inv` ? Sinon,
-   quelles sorties, regroupées par type ?
-3. Les sorties viennent-elles de configurations réelles, ou de combinaisons que la machine ne fabrique pas (à exclure
-   de `Inv` par une contrainte de budget ou de forme) ?
+1. Do the real trajectories (passages 2 to 6) stay in `Inv` at every return seen?
+2. From thousands of configurations drawn in `Inv`, does the machine always come back into `Inv`? If not,
+   which exits, grouped by type?
+3. Do the exits come from real configurations, or from combinations that the machine does not produce (to be excluded
+   from `Inv` by a budget or shape constraint)?
 
-## 5. Résultats des bancs (10 décembre 2026, Opus ; fichiers dans `bb6/invariant/resultats/`)
+## 5. Bench results (10 December 2026; files in `bb6/invariant/resultats/` (bench file, not included))
 
-### 5.1 Vraies trajectoires (passages 2 à 6, jusqu'à 5 x 10^61 pas)
+### 5.1 Real trajectories (passages 2 to 6, up to 5 x 10^61 steps)
 
-`releve_reel.py` : chaque retour possible vu en pas exact par le simulateur hybride est classé (les retours sautés par
-les accélérations sont des passages par les règles prouvées A, B, C, ou des sauts de cycle).
+`releve_reel.py`: every possible return seen at exact step by the hybrid simulator is classified (the returns skipped by
+the accelerations are passages by the proved rules A, B, C, or cycle jumps).
 
-- **45 400 retours dans l'invariant**, dont 68 compteurs de remontée à queue vide ;
-- **413 retours hors invariant, tous du même type** : moins de 4 zéros devant un obstacle (collision en cours,
-  exclue par construction), chacun suivi d'un retour dans l'invariant ;
-- **aucune autre sortie** : aucun mur hors grammaire, aucune liste hors PS0, aucun compteur illisible.
-- Les 5 débuts de niveau des passages 2 à 6 (gauches de 25 à 859 suites, avec des couches de réveil empilées) sont
-  dans la grammaire.
+- **45,400 returns in the invariant**, of which 68 ascent counters with an empty tail;
+- **413 returns outside the invariant, all of the same type**: fewer than 4 zeros before an obstacle (collision in progress,
+  excluded by construction), each followed by a return into the invariant;
+- **no other exit**: no wall outside the grammar, no list outside PS0, no unreadable counter.
+- The 5 level starts of passages 2 to 6 (lefts of 25 to 859 runs, with stacked wake-up layers) are
+  in the grammar.
 
-### 5.2 Configurations générées (vraie table, `pas.c` contrôlé contre `liste2.TABLE` sur 100 000 pas)
+### 5.2 Generated configurations (real table, `pas.c` (bench file, not included) checked against `liste2.TABLE` over 100,000 steps)
 
-Chaque configuration est suivie de transition en transition (prochaine configuration de l'invariant) jusqu'à
-10 millions de pas.
+Each configuration is followed from transition to transition (next configuration of the invariant) up to
+10 million steps.
 
-| Profil | Configurations | Transitions réussies | Arrêts | Blocages | Détours (retours hors invariant traversés) |
+| Profile | Configurations | Successful transitions | Halts | Blockings | Detours (returns outside the invariant crossed) |
 |---|---|---|---|---|---|
-| « budget » (mur de base >= 219 uns, au moins 5 pièces `111` au-dessus de chaque couche) | 900 | 14 649 296 | 0 | 0 | collisions 12 202 ; mur hors grammaire 211 (2 configurations) ; compteur illisible 2 |
-| « libre » (tailles quelconques) | 300 | 5 681 250 | 0 | **5** | collisions 64 628 |
+| "budget" (base wall >= 219 ones, at least 5 pieces `111` above each layer) | 900 | 14,649,296 | 0 | 0 | collisions 12,202; wall outside the grammar 211 (2 configurations); unreadable counter 2 |
+| "free" (arbitrary sizes) | 300 | 5,681,250 | 0 | **5** | collisions 64,628 |
 
-Événements traversés (profil budget) : 5 566 transitions avec plongée, fond ou jonction ; 4 752 plongées jusqu'au
-ruban vide (Phi).
+Events crossed (budget profile): 5,566 transitions with a dive, bottom or junction; 4,752 dives down to the
+blank tape (Phi).
 
-**Les 5 blocages du profil libre** : la plongée atteint le ruban vide avec trop peu de zéros à droite ; la tête part
-alors vers la gauche sur le ruban vide en écrivant `1111 00` sans fin (aucun retour au mur en 3 millions de pas). C'est
-exactement l'hypothèse des 220 zéros de `Phi.phi` qui manque : **le budget de zéros doit faire partie de
-l'invariant** (le profil budget, qui le respecte, n'a aucun blocage).
+**The 5 blockings of the free profile**: the dive reaches the blank tape with too few zeros on the right; the head then
+goes left on the blank tape writing `1111 00` endlessly (no return to the wall in 3 million steps). This is
+exactly the hypothesis of the 220 zeros of `Phi.phi` that is missing: **the zero budget must be part of the
+invariant** (the budget profile, which respects it, has no blocking).
 
-### 5.3 Ce que cela dit (lecture honnête)
+### 5.3 What this says (honest reading)
 
-1. **Aucune forme nouvelle dans la réalité** : sur les passages 2 à 6, tout retour vu est dans l'invariant ou en
+1. **No new shape in reality**: on passages 2 to 6, every return seen is in the invariant or in
    collision.
-2. **Les sorties à prouver sont des détours, en petit nombre de types** :
-   - les collisions (moins de 4 zéros) : F7, F8, F10, F22 et leurs cas irréguliers, déjà connus ;
-   - un mur hors grammaire transitoire (2 configurations générées sur 900 ; motif `0 11 0 1^8 0 11 0 11 0 11 ...` au
-     sommet), à tracer ;
-   - un compteur illisible transitoire `1^7 0 1^4` (2 fois), à tracer ;
-   - le budget de zéros de Phi (profil libre seulement).
-3. **Limites de ce banc** : la version 0 est permissive (contexte droit libre, liste quelconque pour la remontée à
-   queue vide) ; « revenir dans l'invariant » ne dit pas par quels lemmes ; les configurations générées sont petites
-   (les budgets à grande échelle ne sont vus que dans les vraies trajectoires) ; le générateur du contexte droit est
-   une hypothèse (anciens compteurs figés, débris, reliquats, vestiges).
+2. **The exits to be proved are detours, of a small number of types**:
+   - the collisions (fewer than 4 zeros): F7, F8, F10, F22 and their irregular cases, already known;
+   - a transient wall outside the grammar (2 generated configurations out of 900; pattern `0 11 0 1^8 0 11 0 11 0 11 ...` at the
+     top), to be traced;
+   - a transient unreadable counter `1^7 0 1^4` (twice), to be traced;
+   - the zero budget of Phi (free profile only).
+3. **Limits of this bench**: version 0 is permissive (free right context, arbitrary list for the ascent with
+   an empty tail); "coming back into the invariant" does not say by which lemmas; the generated configurations are small
+   (large-scale budgets are only seen in the real trajectories); the generator of the right context is
+   a hypothesis (old frozen counters, debris, remnants, vestiges).
 
-## 6. Version resserrée (version 2, 10 décembre 2026, soir ; Opus seul)
+## 6. Tightened version (version 2, 10 December 2026, evening)
 
-### 6.1 Ce qui est ajouté
+### 6.1 What is added
 
-- **Contexte droit** = ce que laisse une plongée (`FondReel.DebutPlongee`), répété : des débris de pièces
-  (`000`, `0 1^(3m) 0 0`, `0 1^(3m) 0 111`), puis le reste du compteur mort : liste figée `1^(3k+1)` blocs queue
-  (k >= 2, `reste_vide`), ou queue fusionnée `0 1^(3j) 0 queue` (`reste_queue`), ou un reste de jonction
-  (`1^7`, `1111`, `1111 1^(m+1)` : `FondReel2.SortieJonction`). Un vestige `1^6 0^6 1^x 0 1^y` est un débris suivi
-  d'une queue fusionnée ; un reliquat `1^6` est le débris d'une pièce `mur_k 2`.
-- **Budget** : une couche de réveil recouverte par une autre a au-dessus d'elle au moins 5 pièces `111`
-  (l'hypothèse « p >= 5 » de `Budget.fond_jonction_reveil_6_pm`). La couche du haut est libre (niveau en cours).
-- Essai écarté : « mur de base >= 219 uns dès qu'une couche existe » est **faux dans la réalité** (1 402 retours
-  réels hors règle, jusqu'à 10^61 pas) : de vraies couches reposent sur le mur de 24 uns de Phi (premier fond de
-  `FondReel3`). Le seuil de 220 zéros de Phi n'est donc pas une longueur de mur fixe.
+- **Right context** = what a dive leaves (`FondReel.DebutPlongee`), repeated: debris of pieces
+  (`000`, `0 1^(3m) 0 0`, `0 1^(3m) 0 111`), then the remainder of the dead counter: frozen list `1^(3k+1)` blocks tail
+  (k >= 2, `reste_vide`), or merged tail `0 1^(3j) 0 tail` (`reste_queue`), or a junction remnant
+  (`1^7`, `1111`, `1111 1^(m+1)`: `FondReel2.SortieJonction`). A vestige `1^6 0^6 1^x 0 1^y` is a debris followed
+  by a merged tail; a remnant `1^6` is the debris of a piece `mur_k 2`.
+- **Budget**: a wake-up layer covered by another one has above it at least 5 pieces `111`
+  (the hypothesis "p >= 5" of `Budget.fond_jonction_reveil_6_pm`). The top layer is free (level in progress).
+- Discarded attempt: "base wall >= 219 ones as soon as a layer exists" is **false in reality** (1,402 real returns
+  outside the rule, up to 10^61 steps): real layers rest on the wall of 24 ones of Phi (first bottom of
+  `FondReel3`). The threshold of 220 zeros of Phi is therefore not a fixed wall length.
 
-### 6.2 Résultats
+### 6.2 Results
 
-| Banc | Résultat |
+| Bench | Result |
 |---|---|
-| Vraies trajectoires, passages 2 à 6 | **45 400 retours sur 45 400 dans l'invariant** ; 413 collisions en cours (exclues par construction), toutes suivies d'un retour dans l'invariant ; **aucune sortie** ni de contexte, ni de budget, ni de mur |
-| Configurations générées, profil budget (600, contexte tiré dans la grammaire) | 6 970 646 transitions ; **aucun arrêt** ; 393 chaînes complètes ; 206 chaînes sorties par le budget ; 1 blocage ; détours : collisions 5 921, contexte hors grammaire 337, mur hors grammaire 6 689 (quelques configurations) |
-| Configurations générées, profil libre (200) | 2 670 193 transitions ; aucun arrêt ; 5 blocages (plongée jusqu'au ruban vide sans assez de zéros, comme en version 0) |
+| Real trajectories, passages 2 to 6 | **45,400 returns out of 45,400 in the invariant**; 413 collisions in progress (excluded by construction), all followed by a return into the invariant; **no exit** of context, budget or wall |
+| Generated configurations, budget profile (600, context drawn in the grammar) | 6,970,646 transitions; **no halt**; 393 complete chains; 206 chains exited by the budget; 1 blocking; detours: collisions 5,921, context outside the grammar 337, wall outside the grammar 6,689 (a few configurations) |
+| Generated configurations, free profile (200) | 2,670,193 transitions; no halt; 5 blockings (dive down to the blank tape without enough zeros, as in version 0) |
 
-### 6.3 Lecture honnête
+### 6.3 Honest reading
 
-1. **Sur la réalité, la version 2 est exacte** : aucun retour réel n'en sort.
-2. **Sur des configurations générées, elle n'est pas fermée** : trois familles de sorties, jamais vues dans la
-   réalité :
-   - **budget** : un réveil recouvre une couche jeune (moins de 5 passages) : le compteur réveillé heurte un
-     nouvel obstacle trop tôt ;
-   - **contexte après collision** : des restes de collision (par exemple `1^12 0 0 1 0 1^6 0 1^13`,
-     `1^3 0^12 1^3`) que la grammaire du contexte ne décrit pas ;
-   - **mur après collision à marque k >= 2** (le détour tracé : collision juste après E1, marque `1^10`) ; une
-     collision réelle à marque 2 a été vue une fois (passages 2 à 6), sans sortie.
-3. Cause commune : le générateur combine librement un compteur, un mur et un contexte. Dans la réalité, le contexte
-   droit d'un compteur est **exactement** ce que sa propre plongée a laissé : il est **couplé** à la gauche (les
-   couches) et à l'histoire du niveau. La version 2 ne contient pas ce couplage. C'est la prochaine étape si l'on
-   veut un invariant fermé : soit décrire le couplage, soit prouver les lemmes de collision pour tous les contextes
-   de la grammaire (plus de lemmes, mais chacun plus simple).
+1. **On reality, version 2 is exact**: no real return leaves it.
+2. **On generated configurations, it is not closed**: three families of exits, never seen in
+   reality:
+   - **budget**: a wake-up covers a young layer (fewer than 5 passages): the woken counter hits a
+     new obstacle too early;
+   - **context after a collision**: collision remains (for example `1^12 0 0 1 0 1^6 0 1^13`,
+     `1^3 0^12 1^3`) that the context grammar does not describe;
+   - **wall after a collision with mark k >= 2** (the traced detour: collision just after E1, mark `1^10`); a
+     real collision with mark 2 was seen once (passages 2 to 6), without exit.
+3. Common cause: the generator freely combines a counter, a wall and a context. In reality, the right
+   context of a counter is **exactly** what its own dive left: it is **coupled** to the left (the
+   layers) and to the history of the level. Version 2 does not contain this coupling. This is the next step if one
+   wants a closed invariant: either describe the coupling, or prove the collision lemmas for all the contexts
+   of the grammar (more lemmas, but each one simpler).
 
-### 6.4 Les deux détours inconnus de la version 0 (tracés, `bb6/invariant/tracer_detour.py`)
+### 6.4 The two unknown detours of version 0 (traced, `bb6/invariant/tracer_detour.py` (bench file, not included))
 
-- **Mur hors grammaire** : collision d'un compteur qui porte encore la marque généralisée `1^10` (juste après E1)
-  avec un reste : la couche laissée (`0 11 0 1^8 0 11 0 11 ...`) n'est aucune des 8 couches de réveil. Dans la
-  réalité (passages 2 à 6) : les collisions se font à marque 1 (384), à marque seule `1^13` (28, compteurs de
-  remontée vides), et une fois à marque 2 ; jamais à marque 3. Possible en principe : il faudra un lemme de réveil à
-  marque k (généralisation de `reveil_general`, comme `fermeture_k` l'a été de la famille) ou une preuve que cela
-  n'arrive pas.
-- **Compteur `1^7 0 1^4`** : étape intermédiaire d'une collision avec un reste `1^6` (F7, c = 2) : la configuration
-  d'après est dans l'invariant. Pas une forme nouvelle : une étape à l'intérieur d'une flèche de collision.
+- **Wall outside the grammar**: collision of a counter that still carries the generalized mark `1^10` (just after E1)
+  with a remainder: the layer left (`0 11 0 1^8 0 11 0 11 ...`) is none of the 8 wake-up layers. In
+  reality (passages 2 to 6): the collisions happen with mark 1 (384), with a lone mark `1^13` (28, empty ascent
+  counters), and once with mark 2; never with mark 3. Possible in principle: a wake-up lemma with
+  mark k will be needed (generalization of `reveil_general`, as `fermeture_k` was of the family) or a proof that it
+  does not happen.
+- **Counter `1^7 0 1^4`**: intermediate step of a collision with a remnant `1^6` (F7, c = 2): the configuration
+  after it is in the invariant. Not a new shape: a step inside a collision arrow.
 
-## 7. Version 3 : le couplage du contexte droit avec l'histoire (10 décembre 2026, nuit ; Fable 5.1, sous-agent)
+## 7. Version 3: coupling of the right context with the history (10 December 2026, night)
 
-Outils : `bb6/invariant/inv3.py` (prédicat `classer_v3`, générateur par histoire `Histoire`), `banc_v3.py` (banc de
-fermeture sur configurations couplées), `releve_couplage.py` (vraies trajectoires, mesure du couplage). Résultats
-dans `bb6/invariant/resultats/v3-*`. Aucun fichier `.v` touché ; rien ici n'est prouvé.
+Tools: `invariant/inv3.py` (predicate `classer_v3`, history generator `Histoire`), `banc_v3.py` (bench file, not included) (closure
+bench on coupled configurations), `releve_couplage.py` (bench file, not included) (real trajectories, measurement of the coupling). Results
+in `bb6/invariant/resultats/v3-*` (bench file, not included). No `.v` file touched; nothing here is proved.
 
-### 7.1 Le couplage, tel qu'il se lit sur les vraies trajectoires
+### 7.1 The coupling, as read on the real trajectories
 
-Le ruban d'un retour au mur est **l'empilement des niveaux morts, réécrits sur place**.
+The tape of a return to the wall is **the stack of dead levels, rewritten in place**.
 
-1. **Une plongée réécrit sur place le mur qu'elle mange**, pièce par pièce et sans déplacer rien : `111` -> `000`,
-   `mur_k m` -> `0 1^(3m) 0 0`, `mur_pont m` -> `0 1^(3m) 0 111` (mêmes longueurs : c'est `PlongeeK.debris`, lu
-   comme une image). Le compteur mort reste lui aussi sur place (`reste_vide` : marque fondue `1^7`, blocs, queue ;
-   ou `reste_queue`), puis viennent les n zéros qu'il avait devant lui, puis son propre contexte, intact.
-   Conséquence vérifiable : dans le contexte droit, **un trou entre deux débris de pièces a une longueur multiple
-   de 3** (image des pièces `111` mangées entre deux marques E2). Mesuré sur les passages 2 à 5 (15 117 retours dans
-   l'invariant) : les formes `D6 Z0 D6 Z0 ...` (reliquats `1^6` séparés de trous multiples de 3, image des cascades
-   `1^a 0 11 0 1^b 0 11 0 ...`) dominent ; **147 retours (1 %) violent la règle**, tous dans le régime c = 2 ou
-   juste après un fond, avec les motifs fixes de Phi et de la jonction (`1^6 0^6 1^3 0 1^6`, `1^3 0^5 1^7 0 1^6`,
-   `1^6 0 0 1^6 0 1^7`) : ce sont les reliquats du calcul fixe F12, pas un mécanisme nouveau.
-2. **Au fond** (plongée arrêtée sur une couche `00 rstack(L') ... SUF 11`), le compteur de remontée reçoit la liste
-   L' (blocs de même longueur que `rstack(L')`), et son contexte est : les zéros issus du suffixe de la couche et du
-   mur neuf `11 1^(3p)` (soit le budget `3p + 2` de `Budget.v`), puis l'image des pièces non `111` du mur mangé
-   (débris, dans l'ordre du mur), puis le reste du compteur mort, puis ses n zéros, puis son contexte. Le contexte
-   d'un compteur de remontée est donc **entièrement déterminé par le mur qui était au-dessus de la couche et par le
-   compteur qui est mort dessus**. Mesuré : au fond, n est multiple de 3 dans 53 cas sur 55 (le `0 1111` et le `00`
-   se compensent), les deux autres sont des fonds de Phi.
-3. **Au réveil** (collision avec une liste figée `1^7 blocs 0 queue` en tête du contexte, F22) : le compteur courant
-   est gelé dans une couche posée sur son mur (`111 | 00 rstack(L) 1 (110)^j SUF(c, g)`), la liste figée repart sur
-   le mur neuf `11`, et **le contexte du compteur réveillé est exactement ce qui suivait la liste figée** : les n
-   zéros que le compteur mort avait devant lui à sa mort, puis le contexte de ce compteur mort. Les réveils successifs
-   font donc remonter la pile des contextes d'un cran à chaque fois : le contexte d'un compteur à m couches est le
-   contexte laissé par le niveau mort il y a m plongées.
-4. **Phi** (plongée jusqu'au ruban vide) : l'image du mur de base est entièrement en zéros (si le mur n'a que des
-   pièces `111`) et le nouveau mur `1^165` plus le compteur fixe en recouvrent les 186 premières cases (48 cases de
-   plus à gauche, puis 165 + corps) ; le reste de l'image, le reste du compteur mort et son contexte suivent.
+1. **A dive rewrites in place the wall it eats**, piece by piece and without moving anything: `111` -> `000`,
+   `mur_k m` -> `0 1^(3m) 0 0`, `mur_pont m` -> `0 1^(3m) 0 111` (same lengths: this is `PlongeeK.debris`, read
+   as an image). The dead counter also stays in place (`reste_vide`: merged mark `1^7`, blocks, tail;
+   or `reste_queue`), then come the n zeros it had in front of it, then its own context, intact.
+   Checkable consequence: in the right context, **a gap between two piece debris has a length that is a multiple
+   of 3** (image of the `111` pieces eaten between two E2 marks). Measured on passages 2 to 5 (15,117 returns in
+   the invariant): the shapes `D6 Z0 D6 Z0 ...` (remnants `1^6` separated by gaps that are multiples of 3, image of the cascades
+   `1^a 0 11 0 1^b 0 11 0 ...`) dominate; **147 returns (1%) violate the rule**, all in the c = 2 regime or
+   just after a bottom, with the fixed patterns of Phi and of the junction (`1^6 0^6 1^3 0 1^6`, `1^3 0^5 1^7 0 1^6`,
+   `1^6 0 0 1^6 0 1^7`): these are the remnants of the fixed computation F12, not a new mechanism.
+2. **At the bottom** (dive stopped on a layer `00 rstack(L') ... SUF 11`), the ascent counter receives the list
+   L' (blocks of the same length as `rstack(L')`), and its context is: the zeros coming from the suffix of the layer and from the
+   new wall `11 1^(3p)` (that is the budget `3p + 2` of `Budget.v`), then the image of the non-`111` pieces of the eaten
+   wall (debris, in the order of the wall), then the remainder of the dead counter, then its n zeros, then its context. The context
+   of an ascent counter is therefore **entirely determined by the wall that was above the layer and by the
+   counter that died on it**. Measured: at the bottom, n is a multiple of 3 in 53 cases out of 55 (the `0 1111` and the `00`
+   compensate each other), the other two are bottoms of Phi.
+3. **At the wake-up** (collision with a frozen list `1^7 blocks 0 tail` at the head of the context, F22): the current counter
+   is frozen in a layer placed on its wall (`111 | 00 rstack(L) 1 (110)^j SUF(c, g)`), the frozen list restarts on
+   the new wall `11`, and **the context of the woken counter is exactly what followed the frozen list**: the n
+   zeros that the dead counter had in front of it at its death, then the context of that dead counter. Successive wake-ups
+   therefore move the stack of contexts up by one notch each time: the context of a counter with m layers is the
+   context left by the level that died m dives ago.
+4. **Phi** (dive down to the blank tape): the image of the base wall is entirely zeros (if the wall has only
+   `111` pieces) and the new wall `1^165` plus the fixed counter cover its first 186 cells (48 cells
+   more to the left, then 165 + body); the rest of the image, the remainder of the dead counter and its context follow.
 
-Collisions réelles (passages 2 à 5, 254 cas) : toutes à marque 1 et décalage 6, trou 1 ou 2, sur un reliquat
-(`1^6` : 128, `1^12` : 49, `1^3` : 54, `1^9` : 2) ; aucune liste figée heurtée en pas exact (les réveils du passage 6
-sont dans `v2-reel-p2-p6.json` : 384 à marque 1, 1 à marque 2). Les 19 lectures « marque `1^13` à queue vide »
-sont l'étape intermédiaire de Phi (`1^13` sur le mur de 5), pas des collisions.
+Real collisions (passages 2 to 5, 254 cases): all with mark 1 and offset 6, gap 1 or 2, on a remnant
+(`1^6`: 128, `1^12`: 49, `1^3`: 54, `1^9`: 2); no frozen list hit at exact step (the wake-ups of passage 6
+are in `v2-reel-p2-p6.json` (bench file, not included): 384 with mark 1, 1 with mark 2). The 19 readings "mark `1^13` with an empty tail"
+are the intermediate step of Phi (`1^13` on the wall of 5), not collisions.
 
-### 7.2 Définition de la version 3
+### 7.2 Definition of version 3
 
-`Inv3` = compteur lisible (marque k >= 1, liste PS0, queue c dans {6, 7, 2} ou queue vide à marque 1, n >= 4 zéros)
-et mur dans `GAUCHE2` (grammaire des murs avec le budget des couches recouvertes), **et** contexte droit dans la
-grammaire stratifiée
+`Inv3` = readable counter (mark k >= 1, list PS0, tail c in {6, 7, 2} or empty tail with mark 1, n >= 4 zeros)
+and wall in `GAUCHE2` (grammar of the walls with the budget of the covered layers), **and** right context in the
+stratified grammar
 
     CONTEXTE3 ::= STRATE* 0* IMAGE 0*
     STRATE    ::= 0* IMAGE RESTE
-    IMAGE     ::= (000)* ( ILOT (000)* )*          image sur place d'un mur MurK
-    ILOT      ::= 0 (111)+ 0 0 | 0 (111)+ 0 111    débris d'une pièce mur_k m ou mur_pont m
-    RESTE     ::= reste_vide | reste_queue | reste de jonction (comme en version 2)
+    IMAGE     ::= (000)* ( ILOT (000)* )*          in-place image of a MurK wall
+    ILOT      ::= 0 (111)+ 0 0 | 0 (111)+ 0 111    debris of a piece mur_k m or mur_pont m
+    RESTE     ::= reste_vide | reste_queue | junction remnant (as in version 2)
 
-La différence avec la version 2 : les zéros d'une strate sont libres **seulement avant l'image** (ce sont les n
-zéros du compteur mort) ; à l'intérieur de l'image, les trous sont des multiples de 3.
+(STRATE = stratum, ILOT = island, RESTE = remainder.) The difference with version 2: the zeros of a stratum are free **only before the image** (they are the n
+zeros of the dead counter); inside the image, the gaps are multiples of 3.
 
-Le **générateur par histoire** (`inv3.Histoire`) ne tire plus compteur, mur et contexte indépendamment : il part
-d'un mur de base et d'un compteur sur le ruban vide, puis applique des événements (passages : une pièce par passage,
-3 zéros de moins ; plongée : image sur place, reste, fond sur la couche ou Phi ; réveil régulier (c, g) ; absorption
-d'un reliquat), en tenant la pile des couches, des murs et des contextes. Profil « budget » : mur de base de 73 à 90
-pièces et au moins 5 passages après chaque réveil (le budget observé) ; profil « libre » : tailles quelconques.
+The **history generator** (`inv3.Histoire`) no longer draws counter, wall and context independently: it starts
+from a base wall and a counter on the blank tape, then applies events (passages: one piece per passage,
+3 zeros fewer; dive: in-place image, remainder, bottom on the layer or Phi; regular wake-up (c, g); absorption
+of a remnant), keeping the stack of layers, walls and contexts. "Budget" profile: base wall of 73 to 90
+pieces and at least 5 passages after each wake-up (the observed budget); "free" profile: arbitrary sizes.
 
-### 7.3 Résultats des bancs
+### 7.3 Bench results
 
-| Banc | Résultat |
+| Bench | Result |
 |---|---|
-| Configurations couplées, profil budget, graines 71 et 73 (600 configurations, 20 transitions chacune) | 11 629 transitions ; **aucun arrêt, aucun blocage, aucun mur hors grammaire** ; 573 chaînes complètes, 27 sorties par le budget ; détours : collisions 900, contexte hors grammaire v3 591 |
-| Configurations couplées, profil libre, graine 72 (150) | 2 983 transitions ; aucun arrêt ni blocage ; 148 chaînes complètes, 2 sorties par le budget ; détours : collisions 73, contexte v3 159 |
-| Vraies trajectoires, passages 2 à 5 (`v3-couplage-reel-p2-p6.json` ; le passage 6 tournait encore à la fin de la séance, le script réécrit le fichier quand il finit) | 15 117 retours dans l'invariant v2, 254 collisions ; couplage mod 3 vérifié sur 99 % des contextes, les 147 exceptions sont les reliquats fixes de Phi |
+| Coupled configurations, budget profile, seeds 71 and 73 (600 configurations, 20 transitions each) | 11,629 transitions; **no halt, no blocking, no wall outside the grammar**; 573 complete chains, 27 exited by the budget; detours: collisions 900, context outside the v3 grammar 591 |
+| Coupled configurations, free profile, seed 72 (150) | 2,983 transitions; no halt or blocking; 148 complete chains, 2 exited by the budget; detours: collisions 73, v3 context 159 |
+| Real trajectories, passages 2 to 5 (`v3-couplage-reel-p2-p6.json` (bench file, not included); passage 6 was still running at the end of the work session, the script rewrites the file when it finishes) | 15,117 returns in the v2 invariant, 254 collisions; mod 3 coupling checked on 99% of the contexts, the 147 exceptions are the fixed remnants of Phi |
 
-Lecture par type de sortie :
+Reading by type of exit:
 
-- **Mur hors grammaire : disparu** (6 689 détours en version 2, 0 en version 3). La famille (c) de la version 2
-  venait de contextes tirés au hasard devant un compteur à marque généralisée.
-- **Contexte hors grammaire v3** (détours, jamais une sortie de chaîne : la configuration suivante est dans Inv3) :
-  motifs `1^6 0^13 1^3 0^9 1^17 0^26 1^9 0 1^8`, `1^6 0^7 1^3 0^6 1^16 0 1^2`, `1^3 0^10 1^6 0 1^3 0^9 1^7 0 1^9 00 1^2`.
-  Ce sont des contextes **pendant** une collision ou juste après une absorption de reliquat (queue en cours de
-  réécriture) : la grammaire stratifiée est trop stricte d'une case ou deux sur ces étapes intermédiaires, comme les
-  reliquats de Phi dans la réalité. À élargir (image + motifs fixes de Phi et d'absorption), pas un mécanisme nouveau.
-- **Budget des murs (sortie de chaîne, 29 sur 750)** : un réveil recouvre une couche jeune. Dans tous les exemples,
-  l'histoire contient un Phi : le compteur fixe de Phi (corps de 45 cases) n'a devant lui que l'image du mur de
-  base (73 à 90 pièces, moins les 186 cases recouvertes) avant le reste du compteur mort, il le heurte en quelques
-  passages, et le compteur réveillé heurte à son tour. **Le couplage ne suffit pas à fermer le budget** : il manque
-  la propriété dynamique « une liste réveillée fait au moins 5 passages avant la collision suivante », qui dans la
-  réalité tient par l'échelle (le mur de base d'un Phi réel fait 4^k cases, pas 219). Formulation candidate pour
-  Inv3 : la place entre deux restes consécutifs du contexte (et entre le compteur et le premier reste) est au moins
-  5 passages (17 cases plus la croissance du corps), ou bien le premier obstacle est un débris.
+- **Wall outside the grammar: gone** (6,689 detours in version 2, 0 in version 3). Family (c) of version 2
+  came from contexts drawn at random in front of a counter with a generalized mark.
+- **Context outside the v3 grammar** (detours, never a chain exit: the next configuration is in Inv3):
+  patterns `1^6 0^13 1^3 0^9 1^17 0^26 1^9 0 1^8`, `1^6 0^7 1^3 0^6 1^16 0 1^2`, `1^3 0^10 1^6 0 1^3 0^9 1^7 0 1^9 00 1^2`.
+  These are contexts **during** a collision or just after an absorption of a remnant (tail being
+  rewritten): the stratified grammar is too strict by one or two cells on these intermediate steps, like the
+  remnants of Phi in reality. To be widened (image + fixed patterns of Phi and of absorption), not a new mechanism.
+- **Budget of the walls (chain exit, 29 out of 750)**: a wake-up covers a young layer. In all the examples,
+  the history contains a Phi: the fixed counter of Phi (body of 45 cells) has in front of it only the image of the base
+  wall (73 to 90 pieces, minus the 186 covered cells) before the remainder of the dead counter, it hits it in a few
+  passages, and the woken counter hits in its turn. **The coupling is not enough to close the budget**: what is missing is
+  the dynamic property "a woken list makes at least 5 passages before the next collision", which in
+  reality holds by scale (the base wall of a real Phi is 4^k cells, not 219). Candidate formulation for
+  Inv3: the room between two consecutive remainders of the context (and between the counter and the first remainder) is at least
+  5 passages (17 cells plus the growth of the body), or else the first obstacle is a debris.
 
-### 7.4 Collisions à marque généralisée k >= 2 (question 4)
+### 7.4 Collisions with a generalized mark k >= 2 (question 4)
 
-- Dans les bancs couplés, la plupart des « marques k >= 2 » comptées en collision sont des lectures « queue vide »
-  d'un compteur ordinaire (`1^7 blocs` lu comme une marque fondue) : lectures ambiguës, pas des collisions à marque k.
-- **Vraies collisions à marque k >= 2 (avec queue) vues** : `k = 4, c = 7, g = 1, reliquat 1^12` (2 fois, graine 71),
-  `k = 4, c = 7, g = 1, reliquat 1^6` (graine 73), `k = 3, c = 6, g = 1, reliquat 1^9` (graine 71), `k = 2, c = 6,
-  g = 1, îlot 1^11` (graine 72). Toutes sur un **reliquat**, jamais sur une liste figée ; toutes les chaînes
-  concernées sont revenues dans Inv3 sans mur hors grammaire. Dans la réalité : une seule collision à marque 2 en
-  45 400 retours, jamais à marque 3.
-- Réponse (ii), argument par le couplage : la marque `1^(3k+1)`, k >= 2, naît d'une fusion `1 0` en tête (E1, F19)
-  et ne dure qu'**un passage** (F21 : `fermeture_k` rend la marque 1 sur `mur_k (k-1)`). Une collision à marque k
-  exige donc que l'obstacle soit à moins de 4 zéros au retour qui suit immédiatement E1. Dans une configuration
-  couplée, le premier obstacle d'un compteur de niveau est un débris de pièce (image du mur mort) : la collision à
-  marque k sur un **reliquat** est possible (vue au banc, sans sortie) ; une liste figée n'est atteinte qu'après
-  l'image complète du mur mort, donc après au moins autant de passages que ce mur avait de pièces, et la marque est
-  redevenue 1 bien avant. Le réveil à marque k (couche `0 11 0 1^8 0 11 ...` de la version 0) n'a donc pas lieu dans
-  une configuration couplée ; il faut encore prouver « collision à marque k sur un reliquat rend Inv3 » (banc : oui).
-  Ce n'est pas une preuve : c'est un argument de couplage avec les éléments du banc.
+- In the coupled benches, most of the "marks k >= 2" counted in collision are "empty tail" readings
+  of an ordinary counter (`1^7 blocks` read as a merged mark): ambiguous readings, not collisions with mark k.
+- **Real collisions with mark k >= 2 (with a tail) seen**: `k = 4, c = 7, g = 1, remnant 1^12` (twice, seed 71),
+  `k = 4, c = 7, g = 1, remnant 1^6` (seed 73), `k = 3, c = 6, g = 1, remnant 1^9` (seed 71), `k = 2, c = 6,
+  g = 1, island 1^11` (seed 72). All on a **remnant**, never on a frozen list; all the chains
+  concerned came back into Inv3 without a wall outside the grammar. In reality: a single collision with mark 2 in
+  45,400 returns, never with mark 3.
+- Answer (ii), argument by coupling: the mark `1^(3k+1)`, k >= 2, is born from a merge `1 0` at the head (E1, F19)
+  and lasts only **one passage** (F21: `fermeture_k` gives back mark 1 on `mur_k (k-1)`). A collision with mark k
+  therefore requires the obstacle to be at fewer than 4 zeros at the return immediately following E1. In a coupled
+  configuration, the first obstacle of a level counter is a piece debris (image of the dead wall): the collision with
+  mark k on a **remnant** is possible (seen on the bench, without exit); a frozen list is reached only after
+  the complete image of the dead wall, hence after at least as many passages as that wall had pieces, and the mark has
+  become 1 again long before. The wake-up with mark k (layer `0 11 0 1^8 0 11 ...` of version 0) therefore does not happen in
+  a coupled configuration; it still has to be proved that "collision with mark k on a remnant gives back Inv3" (bench: yes).
+  This is not a proof: it is a coupling argument with the elements of the bench.
 
-### 7.5 L'invariant ferme-t-il ?
+### 7.5 Does the invariant close?
 
-Sur les vraies trajectoires, oui (version 2 exacte, couplage mod 3 vérifié à 99 %, exceptions = Phi). Sur les
-configurations couplées : **aucun arrêt, aucun blocage, aucun mur hors grammaire** ; deux sorties restent :
-la grammaire du contexte trop stricte sur les étapes intermédiaires de collision (à élargir, mécanique) et **le
-budget après Phi**, qui demande une propriété dynamique sur les listes réveillées que ni la version 2 ni le
-couplage seul n'expriment. Règle d'arrêt : **non déclenchée** (aucun mécanisme nouveau ; tout ce qui a été vu est
-décrit dans la carte : F7, F12, F21, F22).
+On the real trajectories, yes (version 2 exact, mod 3 coupling checked at 99%, exceptions = Phi). On the
+coupled configurations: **no halt, no blocking, no wall outside the grammar**; two exits remain:
+the context grammar too strict on the intermediate collision steps (to be widened, mechanical) and **the
+budget after Phi**, which requires a dynamic property on the woken lists that neither version 2 nor the
+coupling alone express. Stopping rule: **not triggered** (no new mechanism; everything that was seen is
+described in the map: F7, F12, F21, F22).
 
-### 7.6 Contrôle indépendant (Opus, 11 décembre 2026)
+### 7.6 Independent check (11 December 2026)
 
-- Vraies trajectoires, passage 6 compris (`releve_couplage.py`) : **45 400 retours dans l'invariant**, 413 collisions
-  en cours.
-- Même banc, graines nouvelles, **chaînes de 5 000 transitions** au lieu de 20 (graines 81 à 84, 600 configurations,
-  2 633 132 transitions, fichiers `v3-controle-long-*.json`) :
-  - **aucun arrêt, aucun blocage** ;
-  - 75 chaînes sur 600 (12,5 %) sortent par le budget des murs (un réveil recouvre une couche jeune) ;
-  - détours de contexte v3 : 1 805 (restes de collision, grammaire trop stricte de quelques cases) ;
-  - **3 337 détours « mur hors grammaire » dans une configuration** (graine 82, n° 65, après « plongée, Phi,
-    passages 7 ») : une couche `... 0 11 0 11 0 1^11 0 11 0 11 0 11 ...`, de la même famille que la couche des
-    collisions à marque généralisée de la version 0 ;
-  - collisions à marque k >= 2 **sur une liste figée** : environ 100 à k = 2, 28 à k = 4, 5 à k = 3 (lectures du banc).
-- **Correction de la conclusion 4** : l'argument « une collision à marque k >= 2 n'atteint jamais une liste figée dans
-  une configuration couplée » n'est pas confirmé par les chaînes longues. Il reste à trancher si ces lectures sont de
-  vraies collisions à marque k (ou des lectures « queue vide » ambiguës) et à décrire la couche de la graine 82.
+- Real trajectories, passage 6 included (`releve_couplage.py`): **45,400 returns in the invariant**, 413 collisions
+  in progress.
+- Same bench, new seeds, **chains of 5,000 transitions** instead of 20 (seeds 81 to 84, 600 configurations,
+  2,633,132 transitions, files `v3-controle-long-*.json` (bench file, not included)):
+  - **no halt, no blocking**;
+  - 75 chains out of 600 (12.5%) exit by the budget of the walls (a wake-up covers a young layer);
+  - v3 context detours: 1,805 (collision remains, grammar too strict by a few cells);
+  - **3,337 "wall outside the grammar" detours in one configuration** (seed 82, no. 65, after "dive, Phi,
+    passages 7"): a layer `... 0 11 0 11 0 1^11 0 11 0 11 0 11 ...`, of the same family as the layer of the
+    collisions with a generalized mark of version 0;
+  - collisions with mark k >= 2 **on a frozen list**: about 100 at k = 2, 28 at k = 4, 5 at k = 3 (bench readings).
+- **Correction of conclusion 4**: the argument "a collision with mark k >= 2 never reaches a frozen list in
+  a coupled configuration" is not confirmed by the long chains. It remains to settle whether these readings are
+  real collisions with mark k (or ambiguous "empty tail" readings) and to describe the layer of seed 82.
 
-### 7.7 Les collisions « à marque k >= 2 sur une liste figée », suivies case par case (Opus, 11 décembre 2026)
+### 7.7 The collisions "with mark k >= 2 on a frozen list", followed cell by cell (11 December 2026)
 
-Outil : `bb6/invariant/suivre_marques.py` (mêmes graines 81 à 84, chaînes de 5 000 transitions ; résultats
-`v3-marques-*.json`). Pour chaque retour lu ainsi, on compare avec le dernier retour dans l'invariant (position de la
-tête, marque et liste du compteur d'alors) et on regarde ce qui entoure la tête.
+Tool: `bb6/invariant/suivre_marques.py` (bench file, not included) (same seeds 81 to 84, chains of 5,000 transitions; results
+`v3-marques-*.json` (bench file, not included)). For each return read this way, it is compared with the last return in the invariant (position of the
+head, mark and list of the counter at that time) and the surroundings of the head are examined.
 
-- **127 cas sur 132 sont des lectures ambiguës, pas des collisions** : la lecture retenue est « queue vide »
-  (c = None) devant `1^7 0^n` ou `1^13 0^n`, avec n souvent grand (jusqu'à 14 248 zéros). `1^7 0^n` est l'étape
-  intermédiaire de la jonction pour la liste [1] (`FondReel2.jonction_1_debut` : `1 0 0 1^7 0^(n-6)`) ; `1^13 0^n`
-  est une étape intermédiaire de Phi. Le banc les comptait comme collisions par erreur de classement.
-- **5 cas sur 132 sont de vraies collisions à marque 3** (`1^10`, juste après E1), avec queue (c = 6 ou 7), à 1 ou
-  2 zéros d'une liste figée (`1^7` ou `1^10`). Aucune à marque 2 ou 4 et plus. Dans la réalité (passages 2 à 6) :
-  aucune à marque 3.
-- **La couche hors grammaire de la graine 82 (n° 65) ne vient pas d'une marque k >= 2** : c'est une collision à
-  marque 1, c = 7, à 2 zéros d'une liste figée `1^7`, c'est-à-dire le **cas irrégulier connu de F22** (c = 7 et trou
-  pair : absorption puis réveil). La couche qu'il laisse (`0 11 0 11 0 1^11 0 11 0 11 0 11 0 111`) n'est pas parmi
-  les 8 couches régulières : il faut l'ajouter à la grammaire avec le lemme des cas irréguliers.
+- **127 cases out of 132 are ambiguous readings, not collisions**: the reading retained is "empty tail"
+  (c = None) before `1^7 0^n` or `1^13 0^n`, with n often large (up to 14,248 zeros). `1^7 0^n` is the intermediate
+  step of the junction for the list [1] (`FondReel2.jonction_1_debut`: `1 0 0 1^7 0^(n-6)`); `1^13 0^n`
+  is an intermediate step of Phi. The bench counted them as collisions by a classification error.
+- **5 cases out of 132 are real collisions with mark 3** (`1^10`, just after E1), with a tail (c = 6 or 7), at 1 or
+  2 zeros from a frozen list (`1^7` or `1^10`). None with mark 2 or 4 and more. In reality (passages 2 to 6):
+  none with mark 3.
+- **The layer outside the grammar of seed 82 (no. 65) does not come from a mark k >= 2**: it is a collision with
+  mark 1, c = 7, at 2 zeros from a frozen list `1^7`, that is the **known irregular case of F22** (c = 7 and even
+  gap: absorption then wake-up). The layer it leaves (`0 11 0 11 0 1^11 0 11 0 11 0 11 0 111`) is not among
+  the 8 regular layers: it must be added to the grammar with the lemma of the irregular cases.
 
-### 7.8 Élargissement mécanique du contexte droit (Opus, 11 décembre 2026)
+### 7.8 Mechanical widening of the right context (11 December 2026)
 
-- Règle ajoutée (`inv3.CONTEXTE3B`, utilisée par défaut) : hors des restes de compteurs morts, toute suite de uns a
-  une longueur multiple de 3 et est séparée par au moins un zéro (image d'un mur mangé, éventuellement retouchée par
-  une collision) ; les restes gardent leur forme exacte. Elle accepte les 48 détours de contexte relevés.
-- Banc corrigé : une marque seule devant des zéros (`1^7 0^n`, `1^13 0^n`) est classée « étape intermédiaire
-  (jonction ou Phi) », plus comme collision.
-- Résultats (graines 81 à 84, chaînes de 5 000 transitions, 600 configurations, 2 643 287 transitions) : **aucun
-  arrêt, aucun blocage** ; détours de contexte : **5** (au lieu de 1 805) ; 73 chaînes sorties par le budget ;
-  3 337 détours de mur dans une seule configuration (cas irrégulier c = 7, trou pair, section 7.7).
-- Vraies trajectoires (passages 2 à 6, `releve_reel_v3.py`) : **45 400 retours sur 45 400** dans l'invariant élargi.
+- Rule added (`inv3.CONTEXTE3B`, used by default): outside the remainders of dead counters, every run of ones has
+  a length that is a multiple of 3 and is separated by at least one zero (image of an eaten wall, possibly retouched by
+  a collision); the remainders keep their exact shape. It accepts the 48 context detours recorded.
+- Bench corrected: a lone mark before zeros (`1^7 0^n`, `1^13 0^n`) is classified as "intermediate step
+  (junction or Phi)", no longer as a collision.
+- Results (seeds 81 to 84, chains of 5,000 transitions, 600 configurations, 2,643,287 transitions): **no
+  halt, no blocking**; context detours: **5** (instead of 1,805); 73 chains exited by the budget;
+  3,337 wall detours in a single configuration (irregular case c = 7, even gap, section 7.7).
+- Real trajectories (passages 2 to 6, `releve_reel_v3.py` (bench file, not included)): **45,400 returns out of 45,400** in the widened invariant.
 
-### 7.9 Séance Fable 2 : réveils manquants (11 décembre 2026 ; contrôles Opus)
+### 7.9 Missing wake-ups (11 December 2026; independently checked)
 
-- **Prouvé en Rocq** (`ReveilIrregulier.v`, 38 énoncés, sans `Admitted` ; recompilation Opus : 381 « Closed under
-  the global context » sur 381) : **`reveil_k_m`**, le réveil pour un compteur à marque k quelconque et une liste
-  figée à marque fondue `1^(3m+1)` quelconque, pour les 8 cas réguliers (c, g), toute liste du compteur (relation
-  `coll`), toute liste figée ayant un passage ; corollaires `reveil_k`, `reveil_m`, `reveil_1111`,
-  `reveil_general_retrouve` (l'ancien énoncé est le cas k = 1, m = 2).
-- **Loi D_m** (banc `bb6/collision/reveils/`, 150 cas par famille) : contre une marque fondue `1^(3m+1)`, la couche
-  est la couche régulière dont le dernier `110` avant le `11` final est répété m - 1 fois. Ajoutée à la grammaire des
-  murs (`inv.REV`, Opus). Un réveil à marque k laisse la pièce `mur_k (k - 1)` puis la couche ordinaire : déjà dans
-  la grammaire.
-- **Cas irréguliers** (banc) : c = 7 trou pair et c = 2 trou 1 = absorption (1 à 4 retours, comme F7) puis réveil
-  régulier contre la liste restante, à marque `1111` le plus souvent (loi D_1). Non prouvés de bout en bout : la phase
-  d'absorption (F7 pour c = 7 et c = 2) reste au banc.
-- **Correction (contrôle Opus)** : Fable annonçait que la couche hors grammaire de la graine 82 est une couche D_1.
-  Ce n'est pas confirmé : la gauche complète au moment du détour est `1^192 0 11 0 11 0 1^11 0 11 0 11 0 11 0 111`,
-  **sans aucun `0 0`**, donc ce n'est pas une couche de réveil ; le banc la refuse encore avec la loi D_m (3 337
-  détours, une configuration). La tête est alors devant `1^7 0 1^9 0 0 1^6 ...` : une étape du cas irrégulier
-  c = 7, trou pair, à décrire.
+- **Proved in Rocq** (`ReveilIrregulier.v`, 38 statements, without `Admitted`; independent recompilation: 381 "Closed under
+  the global context" out of 381): **`reveil_k_m`**, the wake-up for a counter with an arbitrary mark k and a frozen
+  list with an arbitrary merged mark `1^(3m+1)`, for the 8 regular cases (c, g), every counter list (relation
+  `coll`), every frozen list having a passage; corollaries `reveil_k`, `reveil_m`, `reveil_1111`,
+  `reveil_general_retrouve` (the old statement is the case k = 1, m = 2).
+- **Law D_m** (bench `bb6/collision/reveils/` (bench file, not included), 150 cases per family): against a merged mark `1^(3m+1)`, the layer
+  is the regular layer whose last `110` before the final `11` is repeated m - 1 times. Added to the grammar of the
+  walls (`inv.REV`). A wake-up with mark k leaves the piece `mur_k (k - 1)` then the ordinary layer: already in
+  the grammar.
+- **Irregular cases** (bench): c = 7 even gap and c = 2 gap 1 = absorption (1 to 4 returns, like F7) then a regular
+  wake-up against the remaining list, with mark `1111` most often (law D_1). Not proved end to end: the absorption
+  phase (F7 for c = 7 and c = 2) remains on the bench.
+- **Correction (independent check)**: it had been claimed that the layer outside the grammar of seed 82 is a D_1 layer.
+  This is not confirmed: the complete left at the time of the detour is `1^192 0 11 0 11 0 1^11 0 11 0 11 0 11 0 111`,
+  **without any `0 0`**, so it is not a wake-up layer; the bench still rejects it with the law D_m (3,337
+  detours, one configuration). The head is then before `1^7 0 1^9 0 0 1^6 ...`: a step of the irregular case
+  c = 7, even gap, to be described.
 
-### 7.10 Séance Fable 3 : le budget (11 décembre 2026 ; contrôles Opus)
+### 7.10 The budget (11 December 2026; independently checked)
 
-- Fait établi (banc de la nuit, `bb6/invariant/resultats/banc-budget.md`) : dans la réalité, p < 5 est fréquent
-  (122 réveils sur 226) ; ces niveaux meurent par une fin de niveau (`[0]`, `[1; 0]`, `[2; 0; 1; 1]` après un
-  passage), jamais recouverts par une autre couche.
-- **Prouvé** (`BudgetPetit.v`, 21 énoncés ; recompilation Opus : 397 « Closed » sur 397, aucun `Admitted`) : le fond
-  exact sous un mur neuf sans pièce marquée ; mort par `[0]` : le fond est **littéralement un retour PM**, sans
-  jonction ; mort par bloc vide avec p >= 1 : premier pas de jonction servi devant une liste gelée ; mort par
-  `[1; 0]` : 3p + 6 zéros devant le vestige `1^6 0 1^7` (F8). Pour c = 6.
-- **Règle de budget proposée** (à la place de « au moins 5 pièces `111` au-dessus de toute couche recouverte ») :
-  une couche n'a besoin de p >= 5 que si elle est **recouverte par une collision** ; une couche consommée par la
-  plongée de son propre compteur (mort par fin de niveau) n'a pas de condition. À coder dans la grammaire et le
-  générateur (inv3.Histoire), puis à repasser au banc.
-- **Reste ouvert** : F8 (vestige) est maintenant sur le chemin critique (62 vrais réveils) ; le réveil qui suit la
-  jonction servie (trou 4 ou 5) ; `[0]` avec p >= 1 ; couches c = 7 et c = 2 ; c = 6 trou 2 ou 3 avec queue 0.
+- Established fact (overnight bench, `bb6/invariant/resultats/banc-budget.md` (bench file, not included)): in reality, p < 5 is frequent
+  (122 wake-ups out of 226); these levels die by a level ending (`[0]`, `[1; 0]`, `[2; 0; 1; 1]` after a
+  passage), never covered by another layer.
+- **Proved** (`BudgetPetit.v`, 21 statements; independent recompilation: 397 "Closed" out of 397, no `Admitted`): the exact
+  bottom under a new wall without a marked piece; death by `[0]`: the bottom is **literally a PM return**, without
+  junction; death by an empty block with p >= 1: first junction step served before a frozen list; death by
+  `[1; 0]`: 3p + 6 zeros before the vestige `1^6 0 1^7` (F8). For c = 6.
+- **Proposed budget rule** (instead of "at least 5 pieces `111` above every covered layer"):
+  a layer needs p >= 5 only if it is **covered by a collision**; a layer consumed by the
+  dive of its own counter (death by a level ending) has no condition. To be coded in the grammar and the
+  generator (inv3.Histoire), then to be rerun on the bench.
+- **Still open**: F8 (vestige) is now on the critical path (62 real wake-ups); the wake-up that follows the
+  served junction (gap 4 or 5); `[0]` with p >= 1; c = 7 and c = 2 layers; c = 6 gap 2 or 3 with tail 0.
 
-### 7.11 Séance Fable 4 : F8, la collision avec un vestige (11 décembre 2026 ; contrôles Opus)
+### 7.11 F8, the collision with a vestige (11 December 2026; independently checked)
 
-- **Prouvé** (`VestigeF8.v`, 34 énoncés ; recompilation Opus : 431 « Closed » sur 431, aucun `Admitted`) : le vestige
-  `1^(3a) 0 1^c'` est relu comme des chiffres (égalités de rubans pour un trou <= 3 ; règle A exacte puis relecture
-  pour 4 à 7 zéros), les listes obtenues sont dans la famille, et le lien avec la mort d'un réveil par `[1, 0]` pour
-  les trois décalages est fait (`reveil_p_10_vestige`). F8 n'est plus un cas « au banc seulement ».
-- **Correction** : la loi à 4 zéros est `L ++ [j; a + 2]`, pas `L ++ [j; a]` (erreur de lecture d'Opus dans
-  `f8-resume.md`, corrigée ; relevée par Fable sur les données brutes, confirmée par la preuve).
-- **Reste** : n = 7 avec j = 0 et une liste finissant par 1 (jamais vu au banc) ; l'enchaînement de bout en bout
-  (liste de remontée sans bloc vide, cas sur k').
+- **Proved** (`VestigeF8.v`, 34 statements; independent recompilation: 431 "Closed" out of 431, no `Admitted`): the vestige
+  `1^(3a) 0 1^c'` is reread as digits (tape equalities for a gap <= 3; exact rule A then rereading
+  for 4 to 7 zeros), the lists obtained are in the family, and the link with the death of a wake-up by `[1, 0]` for
+  the three offsets is made (`reveil_p_10_vestige`). F8 is no longer a "bench only" case.
+- **Correction**: the law at 4 zeros is `L ++ [j; a + 2]`, not `L ++ [j; a]` (reading error in
+  `f8-resume.md` (bench file, not included), corrected; spotted on the raw data, confirmed by the proof).
+- **Remaining**: n = 7 with j = 0 and a list ending with 1 (never seen on the bench); the end-to-end chaining
+  (ascent list without an empty block, cases on k').

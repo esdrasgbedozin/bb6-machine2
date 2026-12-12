@@ -1,11 +1,11 @@
-# Test permanent : l'invariant ne contient aucune configuration courte qui mène à un arrêt
+# Permanent test: the invariant contains no short configuration that leads to a halt
 
-Décision d'Esdras (12 décembre 2026) : à chaque changement de l'invariant (Ctx, Gauche, listes), relancer ce test.
+Rule (12 December 2026): at every change of the invariant (Ctx, Gauche, lists), rerun this test.
 
-1. `python3 generer.py LMAX RESSERRE [tous|deux]` : écrit `compteurs.txt` (compteurs courts de la grammaire) et
-   `contextes.txt` (contextes `0^n w` de la grammaire, au plus LMAX cases ; RESSERRE = 1 applique `inv3.MOTIF`).
-2. `cc -O2 -o arrets arrets.c` puis `./arrets compteurs.txt contextes.txt 4000 i 4 > arrets-i.txt` pour i = 0 à 3
-   (4 cœurs). Chaque ligne de sortie est un arrêt : indice du compteur, indice du contexte, pas.
-3. Attendu : zéro arrêt. Contrôle du programme : ancienne grammaire, 2 compteurs (`deux`), LMAX = 22 : 66 arrêts.
+1. `python3 generer.py LMAX RESSERRE [tous|deux]`: writes `compteurs.txt` (short counters of the grammar) and
+   `contextes.txt` (contexts `0^n w` of the grammar, at most LMAX cells; RESSERRE = 1 applies `inv3.MOTIF`).
+2. `cc -O2 -o arrets arrets.c` then `./arrets compteurs.txt contextes.txt 4000 i 4 > arrets-i.txt` for i = 0 to 3
+   (4 cores). Each output line is a halt: counter index, context index, step.
+3. Expected: zero halts. Check of the program: old grammar, 2 counters (`deux`), LMAX = 22: 66 halts.
 
-À adapter quand Ctx deviendra un lien entre le compteur et le contexte (les contextes dépendront du compteur).
+To be adapted when Ctx becomes a link between the counter and the context (the contexts will depend on the counter).

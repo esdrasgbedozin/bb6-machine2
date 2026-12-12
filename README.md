@@ -2,7 +2,7 @@
 
 Work in progress. This repository contains a Rocq (Coq) development towards a proof that this 6-state, 2-symbol Turing
 machine does not halt from the blank tape, an exact accelerated simulator, and an exhaustive test of the invariant.
-The detailed documents (`docs/`) and the comments in the code are in French.
+The documents (`docs/`, `invariant/enum/README.md`) are in English; the comments in the code (Rocq and Python) are still in French.
 
 ## The machine in one paragraph
 

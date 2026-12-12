@@ -1,122 +1,122 @@
-# Squelette du théorème final (F17) : la liste exacte de ce qui reste (11 décembre 2026)
+# Skeleton of the final theorem (F17): the exact list of what remains (11 December 2026)
 
-Fichier Rocq : `Assemblage.v` (Claude Opus 5.5, sans Fable). Il compile avec toute la chaîne : 432 « Closed under the
-global context » sur 432, aucun `Admitted`, aucun axiome.
+Rocq file: `Assemblage.v`. It compiles with the whole chain: 432 "Closed under the
+global context" out of 432, no `Admitted`, no axiom.
 
-**Ce qui est prouvé dans ce fichier** : le théorème final `machine2_ne_s_arrete_pas : ~ halts tm c0` (la machine 2
-ne s'arrête jamais à partir du ruban vide), par `progress_nonhalt` de busycoq, **à partir de 4 hypothèses** (11 décembre au soir : `Budget` retiré ; `Ctx` et
-`Plongee` écrits en Rocq ; premier domino prouvé par calcul fixe) écrits comme prémisses. `Print Assumptions` le montre : les pièces manquantes sont des prémisses du
-théorème, pas des axiomes. La décision du 14 peut donc se faire sur cette liste, et rien d'autre.
+**What is proved in this file**: the final theorem `machine2_ne_s_arrete_pas : ~ halts tm c0` (machine 2
+never halts from the blank tape), by busycoq's `progress_nonhalt`, **from 4 hypotheses** (11 December, evening: `Budget` removed; `Ctx` and
+`Plongee` written in Rocq; first domino proved by fixed computation) written as premises. `Print Assumptions` shows it: the missing pieces are premises of the
+theorem, not axioms. The decision of the 14th can therefore be made on this list, and nothing else.
 
-## L'invariant en Rocq
+## The invariant in Rocq
 
-- `Gauche W` (inductif, **écrit**) : le ruban vide, puis des pièces `MurK` (111, `mur_k m`, `mur_pont m`) et des
-  couches de réveil (`mur_reveil_m`, loi D_m, 8 cas réguliers). Le mur de Phi y est (`Gauche_pieces_111`).
-- `InvCompteur` : un retour au mur `retour_k W (k+1) c L j n R` avec `Gauche W`, décalage 6, 7 ou 2,
-  liste PS0, au moins 4 zéros, `Ctx R`.
-- `InvRemontee` : un compteur de remontée à queue vide sur `Gauche W`, au moins 4 zéros, `Ctx R`.
-- `Collision` : un compteur à 3 zéros ou moins d'un obstacle (état intermédiaire).
-- `P = Inv ou Collision ou Plongee` : le prédicat de la récurrence.
+- `Gauche W` (inductive, **written**): the blank tape, then `MurK` pieces (111, `mur_k m`, `mur_pont m`) and
+  wake-up layers (`mur_reveil_m`, law D_m, 8 regular cases). The wall of Phi is in it (`Gauche_pieces_111`).
+- `InvCompteur`: a return to the wall `retour_k W (k+1) c L j n R` with `Gauche W`, offset 6, 7 or 2,
+  list PS0, at least 4 zeros, `Ctx R`.
+- `InvRemontee`: an ascent counter with an empty tail on `Gauche W`, at least 4 zeros, `Ctx R`.
+- `Collision`: a counter at 3 zeros or fewer from an obstacle (intermediate state).
+- `P = Inv or Collision or Plongee`: the predicate of the induction.
 
-## Les 3 prédicats encore à écrire en Rocq
+## The 3 predicates still to be written in Rocq
 
-| Prédicat | Ce que c'est | Où il est déjà décrit |
+| Predicate | What it is | Where it is already described |
 |---|---|---|
-| `Ctx` | le contexte droit : la pile des niveaux morts réécrits sur place | INVARIANT.md section 7, grammaire `CONTEXTE3B` (banc : 45 400 retours réels sur 45 400) |
-| ~~`Budget`~~ (retiré le 11 décembre au soir) | la règle de budget des couches, remplacée par l'analyse selon p dans la jonction | `couche-jeune.md` : les configurations « artificielles » ne bloquaient qu'à cause de cette règle ; sans elle, elles reviennent dans l'invariant |
-| `Plongee` | les débuts de plongée et l'entrée de Phi | `FondReel.DebutPlongee`, `FondReel2.DebutComplet` (déjà en Rocq, à relier à `Gauche`) |
+| `Ctx` | the right context: the stack of dead levels rewritten in place | INVARIANT.md section 7, grammar `CONTEXTE3B` (bench: 45,400 real returns out of 45,400) |
+| ~~`Budget`~~ (removed on 11 December, evening) | the budget rule of the layers, replaced by the analysis according to p in the junction | `couche-jeune.md` (bench file, not included): the "artificial" configurations were blocking only because of this rule; without it, they come back into the invariant |
+| `Plongee` | the dive starts and the entry of Phi | `FondReel.DebutPlongee`, `FondReel2.DebutComplet` (already in Rocq, to be connected to `Gauche`) |
 
-## Les 5 hypothèses (une par flèche)
+## The 5 hypotheses (one per arrow)
 
-| Hypothèse | Flèche | Déjà prouvé | Reste à prouver |
+| Hypothesis | Arrow | Already proved | Still to prove |
 |---|---|---|---|
-| `H_F16_premier_domino` | ruban vide -> premier état de l'invariant | rien (mais `Phi.v` montre la méthode : calcul fixe) | le calcul fixe jusqu'au premier retour dans l'invariant |
-| `H_F18_passage` | un passage | la liste : `FermetureK.fermeture_k`, `fermeture_pm_complete` (sans exception) | `Gauche` préservée par une pièce, `Ctx` inchangé, sortie en `Collision` quand il reste moins de 4 zéros |
-| `H_collision` | une collision | réveils réguliers à marques quelconques (`ReveilIrregulier.reveil_k_m`), reliquat c = 6 (`Collision6`), vestige (`VestigeF8`), absorption c = 2 trou 0 | reliquats c = 7 et c = 2 (F7), naissances de c = 2 (F10), phase d'absorption des cas irréguliers de F22, listes à règle C ou sans passage, lien avec `Ctx` |
-| `H_plongee` | une plongée | plongée à travers `MurK` (`PlongeeK.plongee_murk`), fonds sur les couches régulières (`ReveilGeneral.fond_*`, `BudgetPetit.fond_plein_exact`), Phi (`Phi.phi`) | couches D_m (m différent de 2), c = 7 et c = 2 en général, les 220 zéros de Phi à toute plongée jusqu'au ruban vide, l'écriture de `Plongee` |
-| `H_F5_remontee` | la jonction | c = 6 avec p >= 5 (`Budget.fond_jonction_reveil_6_pm`), petits p (`BudgetPetit`), couche jeune recouverte c = 6 : fond exact à 3p + 5 zéros et première étape de jonction vers un retour de forme `InvCompteur` (`CoucheJeune.fond_couche_jeune_6`, `couche_jeune_6_retour`, `jonction_couche_jeune_6`), jonction complète pour p >= 4 (`couche_jeune_6_totale`), c = 2 trou 2 (`fond_jonction_couche_jeune_2_2`) | couches c = 7 et c = 2, c = 6 trou 2 ou 3 avec queue 0, couches jeunes recouvertes (p < 5) |
+| `H_F16_premier_domino` | blank tape -> first state of the invariant | nothing (but `Phi.v` shows the method: fixed computation) | the fixed computation up to the first return into the invariant |
+| `H_F18_passage` | a passage | the list: `FermetureK.fermeture_k`, `fermeture_pm_complete` (without exception) | `Gauche` preserved by a piece, `Ctx` unchanged, exit into `Collision` when fewer than 4 zeros remain |
+| `H_collision` | a collision | regular wake-ups with arbitrary marks (`ReveilIrregulier.reveil_k_m`), c = 6 remnant (`Collision6`), vestige (`VestigeF8`), c = 2 gap 0 absorption | c = 7 and c = 2 remnants (F7), births of c = 2 (F10), absorption phase of the irregular cases of F22, lists with rule C or without a passage, link with `Ctx` |
+| `H_plongee` | a dive | dive through `MurK` (`PlongeeK.plongee_murk`), bottoms on the regular layers (`ReveilGeneral.fond_*`, `BudgetPetit.fond_plein_exact`), Phi (`Phi.phi`) | layers D_m (m different from 2), c = 7 and c = 2 in general, the 220 zeros of Phi at every dive down to the blank tape, the writing of `Plongee` |
+| `H_F5_remontee` | the junction | c = 6 with p >= 5 (`Budget.fond_jonction_reveil_6_pm`), small p (`BudgetPetit`), young covered layer c = 6: exact bottom with 3p + 5 zeros and first junction step towards a return of shape `InvCompteur` (`CoucheJeune.fond_couche_jeune_6`, `couche_jeune_6_retour`, `jonction_couche_jeune_6`), complete junction for p >= 4 (`couche_jeune_6_totale`), c = 2 gap 2 (`fond_jonction_couche_jeune_2_2`) | c = 7 and c = 2 layers, c = 6 gap 2 or 3 with tail 0, young covered layers (p < 5) |
 
-## Lecture pour la décision du 14
+## Reading for the decision of the 14th
 
-- La structure de la preuve est fermée : il n'y a pas d'autre pièce que ces 8 (3 prédicats, 5 hypothèses), et chacune
-  a un énoncé précis.
-- Le gros du travail restant est dans `H_collision` (plusieurs familles de collisions) et dans l'écriture de `Ctx`
-  en Rocq, puis dans les preuves de préservation (`Gauche`, `Ctx`) le long de chaque flèche.
-- Ce squelette ne dit pas encore si l'invariant est le bon : la question des 4 configurations « artificielles »
-  (propriété des vraies histoires à ajouter, remarque d'Esdras du 11 décembre) reste ouverte.
+- The structure of the proof is closed: there is no other piece than these 8 (3 predicates, 5 hypotheses), and each
+  has a precise statement.
+- The bulk of the remaining work is in `H_collision` (several families of collisions) and in writing `Ctx`
+  in Rocq, then in the preservation proofs (`Gauche`, `Ctx`) along each arrow.
+- This skeleton does not yet say whether the invariant is the right one: the question of the 4 "artificial" configurations
+  (property of the real histories to be added, remark of 11 December) remains open.
 
-## Risque et coût de chaque morceau (11 décembre 2026, estimation d'Opus, à discuter le 14)
+## Risk and cost of each piece (11 December 2026, estimate, to be discussed on the 14th)
 
-Risque : une exception ou un invariant faux peut-il encore s'y cacher ? Coût : séances Fable (environ 2 h chacune)
-et séances Opus. Les estimations de coût passées ont été trop optimistes : chaque séance a jusqu'ici ouvert un ou deux
-sous-cas.
+Risk: can an exception or a false invariant still hide there? Cost: sessions (hard design, about 2 h each)
+and sessions (routine). Past cost estimates have been too optimistic: each session so far has opened one or two
+sub-cases.
 
-| Morceau | Risque | Pourquoi | Coût estimé |
+| Piece | Risk | Why | Estimated cost |
 |---|---|---|---|
-| **Couches jeunes recouvertes** (p < 5 pièces `111` au-dessus d'une couche, recouverte par un réveil) : règle de budget retirée ; le cas est dans `H_F5_remontee` | **bas** (séance Fable 5, 11 décembre au soir) | prouvé pour c = 6 (`CoucheJeune.v` : fond exact à **3p + 5** zéros, et non 3p + 2, première étape de jonction ; banc exact 1 440 sur 1 440) et c = 2 trou 2 ; restent : le lien `Ctx`/`Gauche` du retour obtenu, p = 0 quand il reste moins de 4 zéros (collision), c = 7 (second fond), couches D_m | Opus 1 à 2, Fable 0 à 1 |
-| 220 zéros de Phi à toute plongée jusqu'au ruban vide (`H_plongee`) : remplacé par la ligne « Phi avec obstacle » ci-dessus pour les 145 entrées à moins de 220 zéros | **haut** | `Budget.v` a montré que le simple comptage ne boucle pas (le tour suivant rencontre les débris) ; de vraies couches reposent sur le mur de 24 de Phi ; le premier fond avec reliquat est prouvé, pas le cas général | Fable 2, Opus 1 |
-| **Phi avec obstacle** (famille de `H_plongee`, 11 décembre) : entrée sur le ruban vide avec moins de 220 zéros avant une liste figée ou des débris | **bas** (séance Fable 6, 12 décembre) | prouvé (`PhiObstacle.v`) : 12 zéros lus puis retour `[2; 0]` c = 2 (tout N >= 13 avec `Ctx`, 63 entrées réelles), 8 zéros et la vraie liste figée puis retour `[2; 3; 1; 0]` c = 2 (82 entrées) ; retours dans `Inv` (ou `Collision` pour N = 13 à 15). Restent : le lien d'un état `Plongee` général à l'entrée (traversée d'un mur `Gauche` quelconque, débris lus comme `Ctx`), N = 9 à 12 et obstacle quelconque à moins de 12 cases (jamais vus), loi générale à N = 8 (vue sur 50 listes, non prouvée) | Fable 0 à 1, Opus 1 |
-| `Ctx` en Rocq, et sa conservation le long des flèches | **moyen** | grammaire exacte sur la réalité, mais élargie à la main pour les étapes de collision ; les preuves de conservation peuvent révéler des formes oubliées | Fable 1, Opus 2 |
-| Collisions c = 7 et c = 2 : reliquats (F7), naissances de c = 2 (F10), phase d'absorption des cas irréguliers de F22 | **moyen** | ce ne sont pas des copies de c = 6 : les cas irréguliers (c = 7 et trou pair, c = 2 et trou 1) passent par une absorption puis un réveil contre une marque différente (loi D_m), les naissances de c = 2 donnent des listes hors de la famille PS (cinq blocs vides lus littéralement), et la seule couche hors grammaire du banc (graine 82) vient du cas c = 7 trou pair | Fable 2, Opus 2 |
-| Fonds et jonction sur les couches c = 7 et c = 2 (`H_plongee`, `H_F5_remontee`) | moyen à bas | le second fond de c = 7 (7 zéros devant `1^7`) revient dans l'invariant au banc (72 cas sur 72), mais n'est pas prouvé ; c = 2 trou 2 est prouvé (forme de FondReel3) | Fable 1, Opus 1 |
-| Listes à règle C ou sans passage au moment d'une collision | bas à moyen | formes de la carte (F19, F21) ; banc : aucune sortie | Opus 1 |
-| `Plongee` en Rocq (relier `DebutComplet` à `Gauche`) | bas | définitions déjà en Rocq | Opus 1 |
-| `H_F18_passage` : `Gauche` et `Ctx` conservés par un passage | bas | la liste est prouvée sans exception ; il reste la comptabilité des pièces | Opus 2 |
-| `H_F16_premier_domino` | bas | calcul fixe, comme Phi | Opus 1 |
-| Assemblage (relier les lemmes existants aux 5 hypothèses) | bas | mécanique, mais long | Opus 2 |
+| **Young covered layers** (p < 5 pieces `111` above a layer, covered by a wake-up): budget rule removed; the case is in `H_F5_remontee` | **low** (11 December, evening) | proved for c = 6 (`CoucheJeune.v`: exact bottom with **3p + 5** zeros, and not 3p + 2, first junction step; exact bench 1,440 out of 1,440) and c = 2 gap 2; remaining: the `Ctx`/`Gauche` link of the obtained return, p = 0 when fewer than 4 zeros remain (collision), c = 7 (second bottom), layers D_m | routine 1 to 2, hard design 0 to 1 |
+| 220 zeros of Phi at every dive down to the blank tape (`H_plongee`): replaced by the "Phi with an obstacle" row above for the 145 entries with fewer than 220 zeros | **high** | `Budget.v` showed that simple counting does not loop (the next round meets the debris); real layers rest on the wall of 24 of Phi; the first bottom with a remnant is proved, not the general case | hard design 2, routine 1 |
+| **Phi with an obstacle** (family of `H_plongee`, 11 December): entry on the blank tape with fewer than 220 zeros before a frozen list or debris | **low** (12 December) | proved (`PhiObstacle.v`): 12 zeros read then return `[2; 0]` c = 2 (every N >= 13 with `Ctx`, 63 real entries), 8 zeros and the real frozen list then return `[2; 3; 1; 0]` c = 2 (82 entries); returns into `Inv` (or `Collision` for N = 13 to 15). Remaining: the link from a general `Plongee` state to the entry (crossing of an arbitrary `Gauche` wall, debris read as `Ctx`), N = 9 to 12 and an arbitrary obstacle at fewer than 12 cells (never seen), general law at N = 8 (seen on 50 lists, not proved) | hard design 0 to 1, routine 1 |
+| `Ctx` in Rocq, and its preservation along the arrows | **medium** | exact grammar on reality, but widened by hand for the collision steps; the preservation proofs may reveal forgotten shapes | hard design 1, routine 2 |
+| c = 7 and c = 2 collisions: remnants (F7), births of c = 2 (F10), absorption phase of the irregular cases of F22 | **medium** | these are not copies of c = 6: the irregular cases (c = 7 and even gap, c = 2 and gap 1) go through an absorption then a wake-up against a different mark (law D_m), the births of c = 2 give lists outside the PS family (five empty blocks read literally), and the only layer outside the grammar on the bench (seed 82) comes from the case c = 7 even gap | hard design 2, routine 2 |
+| Bottoms and junction on the c = 7 and c = 2 layers (`H_plongee`, `H_F5_remontee`) | medium to low | the second bottom of c = 7 (7 zeros before `1^7`) comes back into the invariant on the bench (72 cases out of 72), but is not proved; c = 2 gap 2 is proved (shape of FondReel3) | hard design 1, routine 1 |
+| Lists with rule C or without a passage at the time of a collision | low to medium | shapes of the map (F19, F21); bench: no exit | routine 1 |
+| `Plongee` in Rocq (connect `DebutComplet` to `Gauche`) | low | definitions already in Rocq | routine 1 |
+| `H_F18_passage`: `Gauche` and `Ctx` preserved by a passage | low | the list is proved without exception; what remains is the bookkeeping of the pieces | routine 2 |
+| `H_F16_premier_domino` | low | fixed computation, like Phi | routine 1 |
+| Assembly (connect the existing lemmas to the 5 hypotheses) | low | mechanical, but long | routine 2 |
 
-**Total estimé** (avec « Phi avec obstacle ») : environ 10 séances Fable et 14 séances Opus, sans compter les sous-cas qui apparaîtront.
+**Estimated total** (with "Phi with an obstacle"): about 10 sessions (hard design) and 14 sessions (routine), not counting the sub-cases that will appear.
 
-**Désaccord avec l'avis d'Esdras sur c = 7 et c = 2** : bas risque pour les fonds et la jonction (copies de c = 6, et
-le banc est net), mais **risque moyen pour les collisions** : c'est de là que sont venus le cas irrégulier hors
-grammaire (c = 7, trou pair), la loi D_m et les listes hors PS des naissances de c = 2.
+**Disagreement with an earlier assessment of c = 7 and c = 2**: low risk for the bottoms and the junction (copies of c = 6, and
+the bench is clean), but **medium risk for the collisions**: this is where the irregular case outside the
+grammar (c = 7, even gap), the law D_m and the lists outside PS of the births of c = 2 came from.
 
 
-## Mise à jour du 11 décembre au soir (Opus, sans Fable)
+## Update of 11 December, evening
 
-- **`Ctx` écrit en Rocq** (`Assemblage.v` : `Queue`, `Image`, `Reste`, `CtxW`, `Ctx n R`), transcription de la grammaire
-  `CONTEXTE3B`. **Miroir Python** transcrit constructeur par constructeur (`bb6/invariant/budget/ctx_miroir.py`) :
-  même réponse que la grammaire du banc sur les 32 767 mots de longueur 0 à 14 (acceptés et refusés), et sur tous les
-  vrais retours des passages 2 à 6 (tous acceptés).
-- **`Plongee` écrit en Rocq** : la tête sur le haut d'un mur `Gauche`, un ruban droit `FondReel2.DebutComplet` (front,
-  débris, reste du compteur mort, ou sortie de jonction), décalage permis, contexte `Ctx`. `DebutComplet` avait déjà été
-  comparé au banc (55 débuts de plongée réels sur 55, `bb6/fond/README.md`).
-- **Premier domino prouvé** (`premier_retour`, calcul fixe de 386 pas depuis le ruban vide ; `premier_domino` : ce retour
-  est dans l'invariant : mur de 3 uns, liste [3; 0], queue T0 de décalage 6, ruban vide ensuite). L'hypothèse
-  `H_F16_premier_domino` disparaît.
-- Chaîne recompilée : 434 « Closed under the global context » sur 434 ; le théorème final n'a plus que **4 hypothèses**
-  (`H_F18_passage`, `H_collision`, `H_plongee`, `H_F5_remontee`). Aucune hypothèse affaiblie : les prédicats ont été
-  rendus concrets, et l'invariant n'a perdu que la règle de budget (décision d'Esdras, analyse selon p dans la jonction).
+- **`Ctx` written in Rocq** (`Assemblage.v`: `Queue`, `Image`, `Reste`, `CtxW`, `Ctx n R`), transcription of the grammar
+  `CONTEXTE3B`. **Python mirror** transcribed constructor by constructor (`bb6/invariant/budget/ctx_miroir.py` (bench file, not included)):
+  same answer as the bench grammar on the 32,767 words of length 0 to 14 (accepted and rejected), and on all the
+  real returns of passages 2 to 6 (all accepted).
+- **`Plongee` written in Rocq**: the head on top of a `Gauche` wall, a right tape `FondReel2.DebutComplet` (front,
+  debris, remainder of the dead counter, or junction exit), offset allowed, context `Ctx`. `DebutComplet` had already been
+  compared to the bench (55 real dive starts out of 55, `bb6/fond/README.md` (bench file, not included)).
+- **First domino proved** (`premier_retour`, fixed computation of 386 steps from the blank tape; `premier_domino`: this return
+  is in the invariant: wall of 3 ones, list [3; 0], tail T0 with offset 6, blank tape afterwards). The hypothesis
+  `H_F16_premier_domino` disappears.
+- Chain recompiled: 434 "Closed under the global context" out of 434; the final theorem now has only **4 hypotheses**
+  (`H_F18_passage`, `H_collision`, `H_plongee`, `H_F5_remontee`). No hypothesis weakened: the predicates were
+  made concrete, and the invariant lost only the budget rule (decision: analysis according to p in the junction).
 
-- **Séance Fable 5 (11 décembre au soir, troisième séance du jour, autorisée exceptionnellement)** : `CoucheJeune.v`
-  (17 énoncés ; contrôle Opus : 451 « Closed » sur 451). Le fond sur une couche jeune recouverte a **3p + 5 zéros**
-  (la pièce `111` posée par le réveil qui recouvre reste sur le mur). Correction de `Assemblage.Collision` sur sa
-  remarque : contexte lu avec au moins un zéro devant (`Ctx (S g) R`), ce qui élargit `Collision` (hypothèse de collision
-  plus exigeante, pas plus faible). À faire : les lemmes de conservation de `Ctx` le long des flèches (la remarque de
-  Fable vaut aussi pour la consommation des zéros).
+- **11 December, evening**: `CoucheJeune.v`
+  (17 statements; independent recompilation: 451 "Closed" out of 451). The bottom on a young covered layer has **3p + 5 zeros**
+  (the piece `111` placed by the covering wake-up stays on the wall). Correction of `Assemblage.Collision` following a review
+  remark: context read with at least one zero in front (`Ctx (S g) R`), which widens `Collision` (collision hypothesis
+  more demanding, not weaker). To do: the preservation lemmas of `Ctx` along the arrows (the same
+  remark also applies to the consumption of zeros).
 
-- **Séance Fable 6 (12 décembre, environ 216 k jetons)** : `PhiObstacle.v` (26 énoncés ; contrôle Opus : 463 « Closed »
-  sur 463). Le calcul depuis le ruban vide ne lit que 12 zéros (ou la liste figée réelle et 4 zéros) avant le premier
-  retour : énoncés généraux dans le reste du ruban. Aussi `Ctx_moins_k` (retirer des zéros de tête en en gardant au
-  moins 2) et `Ctx_reste`, utiles pour la séance 7 (passage). `PhiObstacle.v` est compilé après `Assemblage.v` (il
-  utilise `Inv`), sans modifier `Assemblage.v`.
+- **12 December**: `PhiObstacle.v` (26 statements; independent recompilation: 463 "Closed"
+  out of 463). The computation from the blank tape reads only 12 zeros (or the real frozen list and 4 zeros) before the first
+  return: general statements in the rest of the tape. Also `Ctx_moins_k` (remove leading zeros while keeping at
+  least 2) and `Ctx_reste`, useful for the next step (passage). `PhiObstacle.v` is compiled after `Assemblage.v` (it
+  uses `Inv`), without modifying `Assemblage.v`.
 
-- **12 décembre, Opus (banc) et séance Fable 7** : **`Assemblage.Inv` contient des configurations qui s'arrêtent**
-  (contexte finissant par une queue `1^2`, un zéro, un îlot `111` ; ex. `[3; 0]` c = 6, 4 zéros,
-  `R = 1^4 0 1^7 0 1^2 0 1^3`, arrêt au pas 335 ; motif absent des 44 981 vrais contextes ; détail
-  `bb6/invariant/resultats/arbre-entree.md`). Les 4 hypothèses ne peuvent pas être toutes vraies avec ce `Ctx` : **à
-  resserrer** (décision d'Esdras). Risque de la ligne « `Ctx` en Rocq, et sa conservation » : **haut**.
-  Séance Fable 7 : `Passage.v` (18 énoncés, 475 « Closed » sur 475) : `passage_P_coin` sans hypothèse (le passage mène à
-  Inv, Collision, Plongee ou un « coin » c = 2, j = 0, 0 zéro devant une queue morte `11`), `passage_P` = énoncé exact de
-  `H_F18_passage` sous l'hypothèse du coin ; `Ctx_4_1` (retirer 4 zéros garde un contexte sauf devant `0 0 11`). Reste du
-  passage : le coin pour les listes qui ne finissent pas par x + 2, 0 ; à refaire sur le Ctx resserré (même structure).
+- **12 December, bench and proof work**: **`Assemblage.Inv` contains configurations that halt**
+  (context ending with a tail `1^2`, a zero, an island `111`; e.g. `[3; 0]` c = 6, 4 zeros,
+  `R = 1^4 0 1^7 0 1^2 0 1^3`, halt at step 335; pattern absent from the 44,981 real contexts; details
+  `bb6/invariant/resultats/arbre-entree.md` (bench file, not included)). The 4 hypotheses cannot all be true with this `Ctx`: **to be
+  tightened**. Risk of the row "`Ctx` in Rocq, and its preservation": **high**.
+  Then `Passage.v` (18 statements, 475 "Closed" out of 475): `passage_P_coin` without hypothesis (the passage leads to
+  Inv, Collision, Plongee or a "corner" c = 2, j = 0, 0 zeros before a dead tail `11`), `passage_P` = exact statement of
+  `H_F18_passage` under the corner hypothesis; `Ctx_4_1` (removing 4 zeros keeps a context except before `0 0 11`). Remainder of the
+  passage: the corner for the lists that do not end with x + 2, 0; to be redone on the tightened Ctx (same structure).
 
-- **Séance Fable 8 (12 décembre, piste « histoire », troisième séance du jour autorisée exceptionnellement)** :
-  `CtxHistoire.v` (9 énoncés ; chaîne : 484 « Closed » sur 484) et `bb6/invariant/histoire/`. Ctx défini par l'histoire
-  (strates : image exacte d'un mur mangé, reste d'un niveau mort, 4 zéros). Critères d'Esdras : (1) définition : faite ;
-  (3) vrais contextes : 44 981 sur 44 981 (variante sans les 4 zéros ; 123 refusés avec) ; (2) **sûreté : échec**,
-  7 736 arrêts sur 236 millions de configurations (34 cases, 774 compteurs), tous avec une queue morte `11`
-  (`0 0 11`, `111 0 11`) ; sans queue morte `11` (ablation) : 20 arrêts, tous avec le compteur `[1]` c = 7 j = 1 et
-  5 zéros ; (4) conservation : non mesurée. **Ce qui bloque** : la loi qui lie la queue morte laissée par la mort
-  d'un niveau (`FondReel.reste_queue`, `0 1^(3j') 0 1^c'`) à ce niveau (réalité : c' = 2 seulement avec j' = 4,
-  `1^12 0 11`), et un lien entre le compteur `[1]` c = 7 j = 1 et son contexte. Risque de la ligne `Ctx` : **haut**.
+- **12 December ("history" track)**:
+  `CtxHistoire.v` (9 statements; chain: 484 "Closed" out of 484) and `bb6/invariant/histoire/` (bench file, not included). Ctx defined by the history
+  (strata: exact image of an eaten wall, remainder of a dead level, 4 zeros). Criteria: (1) definition: done;
+  (3) real contexts: 44,981 out of 44,981 (variant without the 4 zeros; 123 rejected with them); (2) **safety: failure**,
+  7,736 halts out of 236 million configurations (34 cells, 774 counters), all with a dead tail `11`
+  (`0 0 11`, `111 0 11`); without a dead tail `11` (ablation): 20 halts, all with the counter `[1]` c = 7 j = 1 and
+  5 zeros; (4) preservation: not measured. **What blocks**: the law that links the dead tail left by the death
+  of a level (`FondReel.reste_queue`, `0 1^(3j') 0 1^c'`) to that level (reality: c' = 2 only with j' = 4,
+  `1^12 0 11`), and a link between the counter `[1]` c = 7 j = 1 and its context. Risk of the `Ctx` row: **high**.
