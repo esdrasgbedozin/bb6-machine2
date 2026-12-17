@@ -53,7 +53,8 @@ What remains, as named hypotheses (Rocq `Definition`s of type `Prop`, never assu
   at least 30 zeros) and the long levels born from a passage (measured: 12 of 12).
 - The four arrows of `rocq/Assemblage.v`, to be restated on the new invariant (`CtxN8`, `Atteint8`).
 
-These test scripts are not yet in this repository (`invariant/enum/` holds the earlier version of the test). See
+The test at 48 cells is in `invariant/ctxn8/` (see "Exhaustive halting test of the new context" below; the longer
+lengths use the same generator with 44 or 56 instead of 48). See
 `docs/SQUELETTE.md` (what remains) and `docs/CARTE.md` (map of the proof); both describe the state on 12 December.
 
 ## Build
@@ -80,6 +81,19 @@ python3 generer.py 22 0 tous          # short counters and contexts of the gramm
 
 Control: `python3 generer.py 22 0 deux` then `./arrets ...` must report exactly 66 halts (2 counters, current grammar).
 Expected for a correct invariant: zero halts. Details in `invariant/enum/README.md`.
+
+## Exhaustive halting test of the new context (`invariant/ctxn8/`)
+
+```sh
+cd invariant/ctxn8
+./test48.sh      # compiles arrets.c, generates the CtxN8 contexts up to 48 cells, runs the 772 counters
+```
+
+Expected output: `configurations 4742396 arrets 0` (6,143 contexts, 4,000 steps each, about one minute on 4 cores).
+`naissance8.py` builds the contexts from the strata of the history-built context (`rocq/LoiZeros.v`: `ResteC`,
+`CtxNW8`), `compteurs-nonmauvais.txt` holds the 772 short counters (the 774 of `invariant/enum/` minus the two
+proved unreachable in `rocq/LoiMauvais.v`; names in `compteurs-nonmauvais-noms.txt`), `arrets.c` runs the real machine.
+Python 3, standard library only.
 
 ## Exact simulator (`sim/`)
 
