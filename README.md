@@ -15,40 +15,46 @@ reproduces the trajectory up to about 5.8e61 steps (first return of passage 6).
 
 ## What is proved (no `Admitted`, no axiom)
 
-484 statements, 38 files (`rocq/`), each checked "Closed under the global context" by `Print Assumptions`
+639 statements, 46 files (`rocq/`), each checked "Closed under the global context" by `Print Assumptions`
 (`rocq/Axiomes.v`). Among them: the levels and their closure; the "almost in the mould" family closed in one passage
 for any mark; the dive through any wall of the wall grammar; the bottoms (frozen list, real bottom, the blank-tape
 computation, the blank tape with an obstacle); the wake-up of a frozen list; the first domino (386 steps from the blank
-tape); the passage arrow except one corner case.
+tape); the passage arrow except one corner case. New since 12 December (status on 17 December 2026):
+- `rocq/CtxNaissance.v`: the right context defined by the history of the tape (`Atteint`: the reachable counters,
+  an inductive predicate whose constructors are the proved mechanisms; `ResteN`: what a dying level leaves; `CtxN`),
+  with `CtxN_Ctx` (the new context implies the old `Ctx`, so every earlier lemma applies).
+- `rocq/LoiMauvais.v`: the counter `[1]` with tail T1 at offset 7 or 2 is not reachable (`pas_atteint_1_7`).
+- `rocq/DebutMotif.v`: the motif `1^6 0 0 1^6 0 1^7` of the context is born at the start (fixed computation, 2 687 steps).
+- `rocq/LoiZeros.v` to `rocq/LoiZeros3.v`: the zeros law. A passage whose bottom rule is A consumes exactly 4 zeros of
+  the right context, rule C none (`chaineAC_g`); the law is stated on the longest reading of a return
+  (`LectureLongue`, `longue_4`, `longue_unique`), and the arrows are proved to produce that reading. The context with
+  at least 8 zeros after every leftover (`CtxN8`) implies the old context, and the 8 zeros are passed on by the three
+  ways a level dies (empty block, vestige, dead remontée: `mort_bloc_vide_ctx8`, `mort_vestige_ctx8`,
+  `mort_remontee_ctx8`).
+- `rocq/Naissance2310.v`: the fixed start `[2;3;1;0]` of the blank tape with an obstacle (11 passages, 8 of rule A).
 
 The final theorem `machine2_ne_s_arrete_pas : ~ halts tm c0` (`rocq/Assemblage.v`) is proved with busycoq's
 `progress_nonhalt` **from four named hypotheses** (passage, collision, dive, junction). It is therefore not yet a
 proof of non-halting.
 
-## What blocks
+## Where it stands, and what blocks
 
-The invariant on the right context (`Ctx` in `rocq/Assemblage.v`) is too wide: the exhaustive test below finds short
-configurations of the invariant that halt, so the four hypotheses cannot all hold as stated. Successive tightenings,
-each checked against the 44,981 contexts of the real trajectory (passages 2 to 6) and the exhaustive test (774 short
-counters, every context up to a given length, 4,000 steps):
+Until 16 December the invariant on the right context was too wide: an exhaustive test found short configurations of
+the invariant that halt. With the context built from the history (`CtxN8`) and the zeros law (at least 8 zeros in
+front of a dying counter), the exhaustive test (772 short counters, every context up to the given length, 4,000
+steps) finds **no halting configuration up to 44, 48 and 56 cells**, and all **44,981 contexts of the real trajectory**
+(passages 2 to 6) are accepted. On the real trajectory, all 280 deaths of passages 2 to 6 have at least 8 zeros
+(at least 10) in front of the dying counter, read by its longest reading.
 
-| context grammar | real contexts accepted | halts, contexts up to 34 cells | up to 40 cells |
-|---|---|---|---|
-| current `Ctx` | 44,981 | thousands | |
-| context built from the history of the tape | 44,981 | 7,736 | |
-| + only three dead tails | 44,981 | 5 | |
-| + dead tails only at the bottom of a cascade, frozen lists without two consecutive empty blocks | 44,977 | **0** | **17** |
+What remains, as named hypotheses (Rocq `Definition`s of type `Prop`, never assumed globally):
+- `LoiZeros3`, reduced to the birth budget `Naissance8b`: a level that will die is born with at least 8 + 4a zeros
+  (a = its passages of rule A). Proved for a level in front of the blank tape (`niveau_vide`) and for the three fixed
+  starts of the blank tape with an obstacle, given their birth budget. Not proved: levels that die at birth (measured:
+  at least 30 zeros) and the long levels born from a passage (measured: 12 of 12).
+- The four arrows of `rocq/Assemblage.v`, to be restated on the new invariant (`CtxN8`, `Atteint8`).
 
-Observed laws used above: on the real trajectory a dying level leaves only three dead tails (`1^3 0 1^6`,
-`1^12 0 1^2`, `1^6 0 1^7`), always at the bottom of a cascade of debris `... 1^6 0^126 1^6 0^30 1^6 0^6 [tail]`; these
-are exactly the vestiges `1^(3a) 0 1^c'` of F8 (`docs/CARTE.md`). Part of this law is proved: when a frozen list with
-tail offset cF and j = 0 wakes up and its list dies as `[1, 0]` with tail T0, the bottom leaves exactly the vestige of
-cF (`rocq/BudgetPetit.v` `reveil_p_10_6`, `rocq/VestigeF8.v` `reveil_p_10_7`, `reveil_p_10_2`, `reveil_p_10_vestige`).
-Not proved: that every dead tail of the context arises this way (the general end-of-level lemma `FondReel.reste_queue`
-allows any `0 1^(3j') 0 1^c'`). Each lengthening of the test has revealed new halting
-configurations (at 40 cells: short frozen lists in front of several counters), so a context law that is both safe and
-provable is still missing. See `docs/SQUELETTE.md` (what remains, with risk and cost) and `docs/CARTE.md` (map of the
-proof).
+These test scripts are not yet in this repository (`invariant/enum/` holds the earlier version of the test). See
+`docs/SQUELETTE.md` (what remains) and `docs/CARTE.md` (map of the proof); both describe the state on 12 December.
 
 ## Build
 
@@ -61,7 +67,7 @@ cd <repository>/rocq
 ```
 
 `busycoq/` is a git submodule pinned to commit `69c20cb` of https://github.com/ccz181078/busycoq (branch BB6); the
-build compiles the 17 busycoq files the development uses, then the 38 files of `rocq/`. About 3 minutes.
+build compiles the 17 busycoq files the development uses, then the 46 files of `rocq/`. About 8 minutes.
 
 ## Exhaustive halting test of the invariant (`invariant/enum/`)
 

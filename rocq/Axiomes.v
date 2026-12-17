@@ -1,6 +1,6 @@
 (* Affiche les axiomes dont dependent les enonces principaux.
    Chaque ligne doit afficher "Closed under the global context". *)
-From Machine2 Require Import Defs Regles Moule Fermeture E2 Plongee Niveau Fond Jonction JonctionMoule JonctionBalayee Collision6 PM F19 F19Vide Table11 F1010 FermeturePM DefsK FermetureK PlongeeK CorollairesK FondReel FondReel2 FondReel3 Phi ReveilF9 ReveilGeneral Budget ReveilIrregulier BudgetPetit VestigeF8 CoucheJeune Assemblage PhiObstacle Passage CtxHistoire.
+From Machine2 Require Import Defs Regles Moule Fermeture E2 Plongee Niveau Fond Jonction JonctionMoule JonctionBalayee Collision6 PM F19 F19Vide Table11 F1010 FermeturePM DefsK FermetureK PlongeeK CorollairesK FondReel FondReel2 FondReel3 Phi ReveilF9 ReveilGeneral Budget ReveilIrregulier BudgetPetit VestigeF8 CoucheJeune Assemblage PhiObstacle Passage CtxHistoire CtxNaissance LoiMauvais DebutMotif LoiZeros LoiZerosBudget LoiZeros2 LoiZeros3 Naissance2310.
 Print Assumptions Regles.tailA.
 Print Assumptions Regles.coreA.
 Print Assumptions Regles.coreB.
@@ -524,3 +524,171 @@ Print Assumptions CtxHistoire.CtxH_plus_k.
 Print Assumptions CtxHistoire.CtxH_reste.
 Print Assumptions CtxHistoire.CtxH_debris.
 Print Assumptions CtxHistoire.debris_111.
+(* CtxNaissance.v (seance Fable 13, 16 decembre 2026) : le contexte droit ne de l'histoire. *)
+Print Assumptions CtxNaissance.liste_reveil_m_6.
+Print Assumptions CtxNaissance.CtxNW_nil.
+Print Assumptions CtxNaissance.CtxNW_zeros.
+Print Assumptions CtxNaissance.CtxN_vide.
+Print Assumptions CtxNaissance.CtxNW_plus.
+Print Assumptions CtxNaissance.CtxN_plus.
+Print Assumptions CtxNaissance.CtxN_reste.
+Print Assumptions CtxNaissance.CtxN_debris.
+Print Assumptions CtxNaissance.Image_app.
+Print Assumptions CtxNaissance.Image_debris_piece.
+Print Assumptions CtxNaissance.Image_debris.
+Print Assumptions CtxNaissance.Image_blocks.
+Print Assumptions CtxNaissance.CtxW_image.
+Print Assumptions CtxNaissance.Queue_offset.
+Print Assumptions CtxNaissance.ResteN_suite.
+Print Assumptions CtxNaissance.CtxNW_CtxW.
+Print Assumptions CtxNaissance.CtxN_Ctx.
+Print Assumptions CtxNaissance.ResteN_vestige_7.
+Print Assumptions CtxNaissance.pas_20.
+Print Assumptions CtxNaissance.Atteint_011.
+Print Assumptions CtxNaissance.ResteN_figee8.
+
+(* LoiMauvais.v (Opus, 16 decembre 2026) : le compteur [1] T1 a decalage 7 ou 2 n'est pas atteignable. *)
+Print Assumptions LoiMauvais.nz_tete.
+Print Assumptions LoiMauvais.sortie_C1.
+Print Assumptions LoiMauvais.pas_pas_mv.
+Print Assumptions LoiMauvais.atteint_pas_mv.
+Print Assumptions LoiMauvais.pas_atteint_1_7.
+Print Assumptions LoiMauvais.pas_atteint_1_2.
+
+(* DebutMotif.v (Opus, 16 decembre 2026) : le motif 1^6 0 0 1^6 0 1^7 est un reste du depart (calcul fixe). *)
+Print Assumptions DebutMotif.retour_motif.
+
+(* LoiZeros.v (seance Fable 14, 17 decembre 2026) : la loi des zeros dans l'invariant (hypothese nommee, non prouvee). *)
+Print Assumptions LoiZeros.nz_pas_mort1.
+Print Assumptions LoiZeros.coll_pas_mort1.
+Print Assumptions LoiZeros.Atteint8_Atteint.
+Print Assumptions LoiZeros.Remontee8_Remontee.
+Print Assumptions LoiZeros.pas_atteint8_1_7.
+Print Assumptions LoiZeros.pas_atteint8_1_2.
+Print Assumptions LoiZeros.Atteint8_011.
+Print Assumptions LoiZeros.ResteC_ResteN.
+Print Assumptions LoiZeros.CtxNW_zeros_app.
+Print Assumptions LoiZeros.CtxNW8_CtxNW.
+Print Assumptions LoiZeros.CtxN8_CtxN.
+Print Assumptions LoiZeros.CtxN8_Ctx.
+Print Assumptions LoiZeros.CtxNW8_zeros.
+Print Assumptions LoiZeros.CtxN8_vide.
+Print Assumptions LoiZeros.CtxNW8_plus.
+Print Assumptions LoiZeros.CtxNW8_zeros_app.
+Print Assumptions LoiZeros.CtxN8_plus.
+Print Assumptions LoiZeros.CtxN8_debris.
+Print Assumptions LoiZeros.CtxN8_reste.
+Print Assumptions LoiZeros.mort_bloc_vide_exact.
+Print Assumptions LoiZeros.mort_bloc_vide_ctx8.
+Print Assumptions LoiZeros.naissance_remontee_8.
+Print Assumptions LoiZeros.pas_vide_cible.
+Print Assumptions LoiZeros.vide_cible.
+Print Assumptions LoiZeros.atteint8_0.
+
+(* LoiZerosBudget.v (seance Fable 15, 17 decembre 2026) : budget de zeros exact d'un niveau, hypothese Naissance8, morts vestige et remontee. *)
+Print Assumptions LoiZerosBudget.pasA_pas.
+Print Assumptions LoiZerosBudget.pasC_pas.
+Print Assumptions LoiZerosBudget.pas_A_ou_C.
+Print Assumptions LoiZerosBudget.core_A_g.
+Print Assumptions LoiZerosBudget.core_C_g.
+Print Assumptions LoiZerosBudget.passage_noyau_g.
+Print Assumptions LoiZerosBudget.passage_A_g.
+Print Assumptions LoiZerosBudget.passage_C_g.
+Print Assumptions LoiZerosBudget.E2_noyau_g.
+Print Assumptions LoiZerosBudget.E2_A_g.
+Print Assumptions LoiZerosBudget.E2_C_g.
+Print Assumptions LoiZerosBudget.chaineAC_chaine.
+Print Assumptions LoiZerosBudget.chaine_chaineAC.
+Print Assumptions LoiZerosBudget.chaineAC_a_p.
+Print Assumptions LoiZerosBudget.chaineAC_g.
+Print Assumptions LoiZerosBudget.loi_zeros_niveau.
+Print Assumptions LoiZerosBudget.loi_zeros_chaine.
+Print Assumptions LoiZerosBudget.Naissance8_LoiZeros.
+Print Assumptions LoiZerosBudget.remontee_chaine_exact.
+Print Assumptions LoiZerosBudget.course_remontee.
+Print Assumptions LoiZerosBudget.CtxN8_zeros.
+Print Assumptions LoiZerosBudget.CtxN8_debris_tete.
+Print Assumptions LoiZerosBudget.mort_vestige_exact.
+Print Assumptions LoiZerosBudget.mort_vestige_ctx8.
+Print Assumptions LoiZerosBudget.mort_remontee_exact.
+Print Assumptions LoiZerosBudget.mort_remontee_ctx8.
+Print Assumptions LoiZerosBudget.remontee_morte_ctx8.
+(* LoiZeros2.v (seance Fable 16, 17 decembre 2026) : la loi des zeros reformulee (premisse 4 <= n), lectures courtes, Naissance8b, pont vers mort_bloc_vide_ctx8. *)
+Print Assumptions LoiZeros2.LoiZeros_LoiZeros2.
+Print Assumptions LoiZeros2.relecture_g0.
+Print Assumptions LoiZeros2.relecture_g1.
+Print Assumptions LoiZeros2.relecture_g2.
+Print Assumptions LoiZeros2.relecture_g3.
+Print Assumptions LoiZeros2.mort1_bloc_vide_app.
+Print Assumptions LoiZeros2.Naissance8_Naissance8b.
+Print Assumptions LoiZeros2.Naissance8b_LoiZeros2.
+Print Assumptions LoiZeros2.retour_g_zeros.
+Print Assumptions LoiZeros2.LoiZeros2_retour8.
+Print Assumptions LoiZeros2.mort_bloc_vide_loi2.
+Print Assumptions LoiZeros2.LoiZeros2_inv.
+Print Assumptions LoiZeros2.pasA_20.
+Print Assumptions LoiZeros2.chaineAC_20.
+Print Assumptions LoiZeros2.figee8_loi2.
+(* LoiZeros3.v (seance Fable 17, 17 decembre 2026) : la lecture longue (sans3z, LectureLongue, longue_4, longue_unique, courte_pas_longue), la loi des zeros sur la lecture longue (LoiZeros3), les fleches qui rendent la lecture longue, Naissance8b sur le ruban vide et le depart [2; 0; 1; 1]. *)
+Print Assumptions LoiZeros3.sans3z_cons.
+Print Assumptions LoiZeros3.sans3z_app_r.
+Print Assumptions LoiZeros3.sans3z_nz_app.
+Print Assumptions LoiZeros3.sans3z_app_fin.
+Print Assumptions LoiZeros3.PS_sans3z.
+Print Assumptions LoiZeros3.PS0_sans3z.
+Print Assumptions LoiZeros3.cons_inj.
+Print Assumptions LoiZeros3.str_app_inj.
+Print Assumptions LoiZeros3.uns_zero_inj.
+Print Assumptions LoiZeros3.conf_inj.
+Print Assumptions LoiZeros3.retour_g_inj.
+Print Assumptions LoiZeros3.droite_zero.
+Print Assumptions LoiZeros3.offset_ge2.
+Print Assumptions LoiZeros3.zeros4_pas_blocs.
+Print Assumptions LoiZeros3.zeros4_pas_blocs_rem.
+Print Assumptions LoiZeros3.blocks_zero_shape.
+Print Assumptions LoiZeros3.droite_prefixe_gen.
+Print Assumptions LoiZeros3.droite_prefixe.
+Print Assumptions LoiZeros3.longue_4.
+Print Assumptions LoiZeros3.longue_unique.
+Print Assumptions LoiZeros3.offset_eq.
+Print Assumptions LoiZeros3.relecture_generale.
+Print Assumptions LoiZeros3.courte_pas_longue.
+Print Assumptions LoiZeros3.relecture_generale_rem.
+Print Assumptions LoiZeros3.courte_pas_longue_rem.
+Print Assumptions LoiZeros3.retour_g_S.
+Print Assumptions LoiZeros3.LectureLongue_S.
+Print Assumptions LoiZeros3.courte_queue_pas_longue.
+Print Assumptions LoiZeros3.InvCompteur_longue.
+Print Assumptions LoiZeros3.passage_longue.
+Print Assumptions LoiZeros3.passage_k_longue.
+Print Assumptions LoiZeros3.chaineAC_longue.
+Print Assumptions LoiZeros3.jonction_longue.
+Print Assumptions LoiZeros3.phi_longue.
+Print Assumptions LoiZeros3.phi1_longue.
+Print Assumptions LoiZeros3.relecture_longue.
+Print Assumptions LoiZeros3.LoiZeros3_LoiZeros2_ps0.
+Print Assumptions LoiZeros3.LoiZeros3_retour8.
+Print Assumptions LoiZeros3.LoiZeros3_inv.
+Print Assumptions LoiZeros3.mort_bloc_vide_loi3.
+Print Assumptions LoiZeros3.loi_vide.
+Print Assumptions LoiZeros3.niveau_vide.
+Print Assumptions LoiZeros3.loi_zeros_niveau_p.
+Print Assumptions LoiZeros3.pasA_2011.
+Print Assumptions LoiZeros3.chaineAC_2011.
+Print Assumptions LoiZeros3.figee_2011_loi.
+Print Assumptions LoiZeros3.figee8_longue.
+
+(* Naissance2310.v (Opus, 17 decembre 2026) : le depart [2; 3; 1; 0] de Phi avec obstacle, 11 passages dont 8 de regle A. *)
+Print Assumptions Naissance2310.pas_2310_0.
+Print Assumptions Naissance2310.pas_2310_1.
+Print Assumptions Naissance2310.pas_2310_2.
+Print Assumptions Naissance2310.pas_2310_3.
+Print Assumptions Naissance2310.pas_2310_4.
+Print Assumptions Naissance2310.pas_2310_5.
+Print Assumptions Naissance2310.pas_2310_6.
+Print Assumptions Naissance2310.pas_2310_7.
+Print Assumptions Naissance2310.pas_2310_8.
+Print Assumptions Naissance2310.pas_2310_9.
+Print Assumptions Naissance2310.pas_2310_10.
+Print Assumptions Naissance2310.chaineAC_2310.
+Print Assumptions Naissance2310.figee_2310_loi.

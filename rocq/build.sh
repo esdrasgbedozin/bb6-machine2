@@ -10,6 +10,6 @@ COQC=${COQC:-coqc}
     $COQC -Q . BusyCoq $f.v
   done )
 # 2. The machine 2 development, in dependency order; Axiomes.v prints the assumptions of every statement.
-for f in Defs Regles Moule Fermeture E2 Plongee Niveau Fond Jonction JonctionMoule JonctionBalayee Collision6 PM F19 F19Vide Table11 F1010 FermeturePM DefsK FermetureK PlongeeK CorollairesK FondReel FondReel2 FondReel3 Phi ReveilF9 ReveilGeneral Budget ReveilIrregulier BudgetPetit VestigeF8 CoucheJeune Assemblage PhiObstacle Passage CtxHistoire Axiomes; do
+for f in Defs Regles Moule Fermeture E2 Plongee Niveau Fond Jonction JonctionMoule JonctionBalayee Collision6 PM F19 F19Vide Table11 F1010 FermeturePM DefsK FermetureK PlongeeK CorollairesK FondReel FondReel2 FondReel3 Phi ReveilF9 ReveilGeneral Budget ReveilIrregulier BudgetPetit VestigeF8 CoucheJeune Assemblage PhiObstacle Passage CtxHistoire CtxNaissance LoiMauvais DebutMotif LoiZeros LoiZerosBudget LoiZeros2 LoiZeros3 Naissance2310 Axiomes; do
   $COQC -Q ../busycoq/verify BusyCoq -Q . Machine2 $f.v
 done
